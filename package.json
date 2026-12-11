@@ -1,0 +1,40 @@
+{
+  "name": "quick-move-rwanda",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Quick Move Rwanda - cross-platform marketplace for properties, vehicles, electronics and more",
+  "workspaces": [
+    "packages/*",
+    "apps/backend",
+    "apps/web"
+  ],
+  "scripts": {
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "build": "npm run build -w @qmr/web && npm run build -w @qmr/backend",
+    "build:web": "npm run build -w @qmr/web",
+    "build:backend": "npm run build -w @qmr/backend",
+    "dev": "npm run dev -w @qmr/backend & npm run dev -w @qmr/web",
+    "dev:web": "npm run dev -w @qmr/web",
+    "dev:backend": "npm run dev -w @qmr/backend",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:seed": "tsx prisma/seed.ts",
+    "db:studio": "prisma studio",
+    "format": "prettier --write \"**/*.{ts,tsx,json,md,css}\""
+  },
+  "dependencies": {
+    "@prisma/client": "^6.1.0",
+    "bcryptjs": "^2.4.3"
+  },
+  "devDependencies": {
+    "prettier": "^3.4.2",
+    "prisma": "^6.1.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

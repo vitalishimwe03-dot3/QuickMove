@@ -1,0 +1,45 @@
+/* Quick Move Rwanda — design tokens as CSS custom properties */
+:root {
+  --qmr-navy-50: #eef3fb;
+  --qmr-navy-100: #d7e3f5;
+  --qmr-navy-200: #b3c9ec;
+  --qmr-navy-300: #84a7de;
+  --qmr-navy-400: #4f7ecc;
+  --qmr-navy-500: #2c5cb5;
+  --qmr-navy-600: #1d4796;
+  --qmr-navy-700: #173a7a;
+  --qmr-navy-800: #122c5c;
+  --qmr-navy-900: #0d1f40;
+  --qmr-navy-950: #081427;
+
+  --qmr-orange-50: #fff5ed;
+  --qmr-orange-100: #ffe9d5;
+  --qmr-orange-200: #fed0aa;
+  --qmr-orange-300: #fdb074;
+  --qmr-orange-400: #fb863c;
+  --qmr-orange-500: #f96818;
+  --qmr-orange-600: #ea4f0e;
+  --qmr-orange-700: #c23a0d;
+  --qmr-orange-800: #9a3012;
+  --qmr-orange-900: #7c2a12;
+
+  --qmr-success: #16a34a;
+  --qmr-warning: #d97706;
+  --qmr-danger: #dc2626;
+  --qmr-info: #2563eb;
+
+  --qmr-font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --qmr-font-display: 'Sora', 'Inter', system-ui, sans-serif;
+
+  --qmr-radius-sm: 0.375rem;
+  --qmr-radius-md: 0.5rem;
+  --qmr-radius-lg: 0.75rem;
+  --qmr-radius-xl: 1rem;
+
+  --qmr-shadow-card: 0 1px 2px 0 rgb(15 23 42 / 0.06), 0 1px 3px 0 rgb(15 23 42 / 0.08);
+  --qmr-shadow-overlay: 0 16px 40px -12px rgb(15 23 42 / 0.28);
+
+  --qmr-duration-fast: 150ms;
+  --qmr-duration-base: 220ms;
+  --qmr-easing: cubic-bezier(0.22, 1, 0.36, 1);
+}

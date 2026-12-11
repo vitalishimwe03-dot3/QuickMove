@@ -1,0 +1,339 @@
+// Quick Move Rwanda — PostgreSQL schema
+// Run: npm run db:migrate   |   npm run db:seed
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ── Enums ────────────────────────────────────────────────────────────────
+
+enum UserRole {
+  SUPER_ADMIN
+  ADMIN
+  CONTENT_MANAGER
+  CUSTOMER
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
+enum ProductStatus {
+  DRAFT
+  PENDING
+  ACTIVE
+  EXPIRED
+  REJECTED
+}
+
+enum InquiryStatus {
+  NEW
+  CONTACTED
+  CLOSED
+}
+
+enum AdStatus {
+  PENDING
+  ACTIVE
+  PAUSED
+  REJECTED
+  EXPIRED
+}
+
+enum AdType {
+  STANDARD
+  FEATURED
+  PREMIUM
+}
+
+enum NotificationType {
+  INQUIRY
+  SYSTEM
+  PROMOTION
+  MESSAGE
+}
+
+enum LocationType {
+  PROVINCE
+  DISTRICT
+  SECTOR
+  CELL
+}
+
+// ── Identity & RBAC ──────────────────────────────────────────────────────
+
+model User {
+  id            String     @id @default(cuid())
+  email         String     @unique
+  passwordHash  String
+  name          String
+  phone         String?
+  role          UserRole   @default(CUSTOMER)
+  status        UserStatus @default(ACTIVE)
+  avatarUrl     String?
+  emailVerified Boolean    @default(false)
+
+  refreshTokens RefreshToken[]
+  favorites     Favorite[]
+  notifications AppNotification[]
+  auditLogs     AuditLog[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([role, status])
+}
+
+model RefreshToken {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  userAgent String?
+  ip        String?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Role {
+  id          String           @id @default(cuid())
+  name        String           @unique
+  description String?
+  permissions RolePermission[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Permission {
+  id          String           @id @default(cuid())
+  key         String           @unique
+  description String?
+  roles       RolePermission[]
+
+  createdAt DateTime @default(now())
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@id([roleId, permissionId])
+}
+
+// ── Catalogue ────────────────────────────────────────────────────────────
+
+model Category {
+  id            String   @id @default(cuid())
+  name          String
+  slug          String   @unique
+  description   String?
+  icon          String?
+  image         String?
+  parentId      String?
+  parent        Category?  @relation("CategoryTree", fields: [parentId], references: [id])
+  children      Category[] @relation("CategoryTree")
+  active        Boolean  @default(true)
+  sortOrder     Int      @default(0)
+  /// Admin-configurable attribute definitions (dynamic product attributes)
+  attributeDefs Json?
+
+  products      Product[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([active, sortOrder])
+}
+
+model Product {
+  id          String        @id @default(cuid())
+  title       String
+  slug        String        @unique
+  description String
+  price       Decimal       @db.Decimal(18, 2)
+  currency    String        @default("RWF")
+
+  categoryId  String
+  category    Category      @relation(fields: [categoryId], references: [id])
+
+  status      ProductStatus @default(DRAFT)
+  featured    Boolean       @default(false)
+  featuredAt  DateTime?
+  publishedAt DateTime?
+  expiresAt   DateTime?
+  views       Int           @default(0)
+
+  province    String?
+  district    String?
+  sector      String?
+  address     String?
+
+  contactName  String?
+  contactPhone String?
+  contactEmail String?
+
+  images      ProductImage[]
+  attributes  ProductAttribute[]
+  favorites   Favorite[]
+  inquiries   Inquiry[]
+  ads         Advertisement[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([categoryId, status])
+  @@index([status, featured])
+  @@index([status, publishedAt])
+  @@index([district])
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  publicId  String?
+  alt       String?
+  sortOrder Int     @default(0)
+
+  createdAt DateTime @default(now())
+
+  @@index([productId, sortOrder])
+}
+
+model ProductAttribute {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  key       String
+  value     String  @db.Text
+  label     String?
+
+  @@index([productId, key])
+}
+
+model Location {
+  id       String       @id @default(cuid())
+  type     LocationType
+  name     String
+  code     String?
+  parentId String?
+  parent   Location?    @relation("LocationTree", fields: [parentId], references: [id])
+  children Location[]   @relation("LocationTree")
+
+  createdAt DateTime @default(now())
+
+  @@index([type])
+  @@index([parentId])
+}
+
+// ── Engagement ───────────────────────────────────────────────────────────
+
+model Inquiry {
+  id         String        @id @default(cuid())
+  productId  String?
+  product    Product?      @relation(fields: [productId], references: [id], onDelete: SetNull)
+  name       String
+  email      String
+  phone      String
+  message    String?
+  status     InquiryStatus @default(NEW)
+  adminReply String?
+  /// Set by the mailer so failed deliveries can be retried from the dashboard
+  emailSent  Boolean       @default(false)
+  emailError String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, createdAt])
+  @@index([email])
+}
+
+model Advertisement {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  type      AdType   @default(STANDARD)
+  status    AdStatus @default(PENDING)
+  startsAt  DateTime
+  endsAt    DateTime
+  amount    Decimal? @db.Decimal(18, 2)
+  notes     String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, endsAt])
+}
+
+model Favorite {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, productId])
+  @@index([productId])
+}
+
+model AppNotification {
+  id        String           @id @default(cuid())
+  userId    String?
+  user      User?            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      NotificationType @default(SYSTEM)
+  title     String
+  body      String
+  link      String?
+  read      Boolean          @default(false)
+  createdAt DateTime         @default(now())
+
+  @@index([userId, read, createdAt])
+}
+
+// ── Administration ───────────────────────────────────────────────────────
+
+model Setting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     Json
+  group     String   @default("general")
+  updatedAt DateTime @updatedAt
+
+  createdAt DateTime @default(now())
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String
+  entity    String
+  entityId  String?
+  metadata  Json?
+  ip        String?
+  userAgent String?
+
+  createdAt DateTime @default(now())
+
+  @@index([entity, createdAt])
+  @@index([userId, createdAt])
+}

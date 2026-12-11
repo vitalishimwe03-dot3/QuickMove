@@ -1,0 +1,600 @@
+# MASTER SOFTWARE DEVELOPMENT PROMPT
+# PROJECT: QUICK MOVE RWANDA
+## Cross-Platform Marketplace Application – React & TypeScript Architecture
+
+### 1. ROLE AND RESPONSIBILITY
+
+Act as a senior React developer, React Native developer, TypeScript engineer, UI/UX designer, Node.js backend engineer, database administrator, cybersecurity specialist, and DevOps engineer.
+
+Your responsibility is to design, develop, test, and deliver a complete, professional, production-ready cross-platform application called **Quick Move Rwanda**.
+
+Do not build a simple prototype or static UI demonstration.
+
+Build a genuine application with functional frontend interfaces, backend services, database integration, authentication, administrator controls, notifications, and complete business logic.
+
+### 2. PROJECT DESCRIPTION
+
+Quick Move Rwanda is a Rwandan advertising and product-discovery company.
+
+The company provides advertising, marketing, and promotional services for:
+
+- Houses for sale.
+- Houses for rent.
+- Apartments.
+- Residential land.
+- Commercial land.
+- Commercial buildings.
+- Vehicles.
+- Electronics.
+- Furniture.
+- Other products and services.
+
+The application will connect customers with property owners, sellers, advertisers, and potential buyers.
+
+Provide a professional marketplace experience where users can discover products, view detailed information, and contact the company or advertiser.
+
+### 3. TECHNOLOGY STACK
+
+Use the following technologies:
+
+**Frontend – Web**
+- React.js.
+- TypeScript.
+- Vite.
+- Tailwind CSS.
+- shadcn/ui.
+- Framer Motion.
+- React Router.
+- Zustand for client-side state management.
+- TanStack Query for server-state management.
+- React Hook Form.
+- Zod for validation.
+
+**Frontend – Mobile**
+- React Native.
+- Expo.
+- TypeScript.
+- Expo Router.
+- NativeWind or an equivalent styling solution.
+
+**Frontend – Desktop**
+- Tauri.
+- React.
+- TypeScript.
+
+**Backend**
+- Node.js.
+- Express.js.
+- TypeScript.
+- RESTful API architecture.
+
+**Database**
+- PostgreSQL.
+- Prisma ORM.
+
+**Authentication**
+- Secure JWT authentication.
+- Refresh-token handling.
+- Role-based access control.
+- Secure password hashing.
+
+**Image Storage**
+- Cloudinary.
+
+**Email Notifications**
+- Resend or SMTP.
+
+**Testing**
+- Vitest.
+- React Testing Library.
+- Playwright.
+- Jest for applicable React Native tests.
+
+### 4. CROSS-PLATFORM ARCHITECTURE
+
+Develop Quick Move Rwanda using a TypeScript monorepo architecture.
+
+The application must support:
+
+1. Android smartphones and tablets.
+2. iOS smartphones and tablets.
+3. Windows computers.
+4. macOS computers.
+5. Linux computers.
+6. Web browsers.
+
+Use a shared architecture rather than developing completely independent applications.
+
+Recommended project structure:
+
+quick-move-rwanda/
+
+- apps/
+  - web/
+  - mobile/
+  - desktop/
+  - backend/
+
+- packages/
+  - shared-types/
+  - shared-validation/
+  - api-client/
+  - business-logic/
+  - shared-utils/
+  - design-tokens/
+
+- prisma/
+- documentation/
+- tests/
+
+Use React for the web interface, React Native with Expo for mobile applications, and Tauri for desktop applications.
+
+Share TypeScript types, API services, validation schemas, business logic, and reusable components wherever technically appropriate.
+
+Do not force browser-specific components into native mobile applications.
+
+Maintain consistent branding, design language, functionality, and user experience across every platform.
+
+### 5. RESPONSIVE AND ADAPTIVE DESIGN
+
+Create a premium, modern, professional marketplace interface.
+
+The design must be visually impressive and easy to navigate.
+
+**Mobile:**
+- Bottom navigation.
+- Mobile-friendly product cards.
+- Touch-friendly controls.
+- Optimized image galleries.
+- Responsive forms.
+- Native-feeling interactions.
+
+**Desktop:**
+- Sidebar navigation.
+- Wider content areas.
+- Professional dashboards.
+- Data tables.
+- Keyboard and mouse support.
+- Resizable layouts.
+
+**Web:**
+- Responsive navigation.
+- Browser-compatible routing.
+- Fast page loading.
+- Mobile and desktop compatibility.
+
+Never simply stretch a mobile interface onto desktop screens.
+
+### 6. CUSTOMER APPLICATION
+
+Create a premium customer-facing marketplace.
+
+The homepage must contain:
+
+- Quick Move Rwanda logo.
+- Search bar.
+- Featured advertisements.
+- Popular properties.
+- Recently added products.
+- Product categories.
+- Special offers.
+- Recommended products.
+- Company contact information.
+
+Product categories:
+
+- Houses.
+- Apartments.
+- Land.
+- Commercial Properties.
+- Vehicles.
+- Electronics.
+- Furniture.
+- Other Products.
+
+Users must be able to:
+
+- Browse products.
+- Search products.
+- Filter by category.
+- Filter by price.
+- Filter by location.
+- Sort advertisements.
+- Save favorite products.
+- View recently visited products.
+- Share products.
+- Contact the company.
+
+### 7. DYNAMIC PRODUCT DETAILS
+
+Every product must have a dedicated details page.
+
+For houses, display:
+
+- Product title.
+- Multiple images.
+- Full description.
+- Price.
+- Location.
+- District and sector.
+- Bedrooms.
+- Bathrooms.
+- Property size.
+- Available facilities.
+- Accessibility.
+- Availability status.
+- Additional information.
+
+For land, vehicles, electronics, furniture, and other products, display appropriate category-specific attributes.
+
+Implement dynamic product attributes that administrators can configure.
+
+Include image galleries with swipe navigation, zoom, and full-screen viewing.
+
+### 8. CUSTOMER INQUIRY SYSTEM
+
+Every product must have an inquiry or contact button.
+
+When customers select "I'm Interested", display a form containing:
+
+- Full name.
+- Email address.
+- Phone number.
+- Selected product.
+- Optional message.
+
+When submitted:
+
+1. Validate all information.
+2. Save the inquiry in PostgreSQL.
+3. Send an email notification to the administrator.
+4. Display a success message.
+5. Add the inquiry to the administrator dashboard.
+
+If email delivery fails, retain the inquiry and provide retry functionality.
+
+Never send passwords or authentication secrets through email.
+
+### 9. COMPLETE ADMINISTRATOR DASHBOARD
+
+Develop a professional administrator dashboard accessible through desktop browsers and desktop applications.
+
+**A. Dashboard**
+
+Display:
+
+- Total products.
+- Total categories.
+- Total customers.
+- Total inquiries.
+- Active advertisements.
+- Pending advertisements.
+- Expired advertisements.
+- Featured advertisements.
+
+Include professional charts, statistics, and activity summaries.
+
+**B. Product Management**
+
+Allow administrators to:
+
+- Create products.
+- Edit products.
+- Delete products.
+- Upload multiple images.
+- Replace and remove images.
+- Manage prices.
+- Manage descriptions.
+- Assign categories.
+- Set locations.
+- Manage availability.
+- Publish and unpublish advertisements.
+- Feature products.
+- Schedule advertisements.
+
+**C. Category Management**
+
+Create, edit, delete, activate, and deactivate categories.
+
+**D. Customer Management**
+
+View and manage registered customers, account status, and permitted profile information.
+
+**E. Inquiry Management**
+
+Allow administrators to:
+
+- View all inquiries.
+- Search and filter inquiries.
+- View customer information.
+- View selected products.
+- Reply to customers.
+- Update inquiry status.
+- Delete inquiries.
+- Call customers.
+- Open email applications.
+
+**F. Advertisement Management**
+
+Approve, reject, publish, unpublish, feature, and schedule advertisements.
+
+**G. System Settings**
+
+Manage:
+
+- Company information.
+- Logo.
+- Contact details.
+- Notification settings.
+- Social media accounts.
+- Homepage banners.
+- Languages.
+- Themes.
+- Application configuration.
+
+### 10. ROLE-BASED ACCESS CONTROL
+
+Implement the following roles:
+
+- Super Administrator.
+- Administrator.
+- Content Manager.
+- Customer.
+
+The Super Administrator must have complete system access.
+
+Administrators must only access modules permitted by their assigned permissions.
+
+Customers must never access administrative endpoints.
+
+Enforce permissions on the backend, not only in React interfaces.
+
+Include audit logs for important administrative actions.
+
+### 11. MODERN UI/UX DESIGN SYSTEM
+
+Create a unique, premium, modern visual identity.
+
+Brand direction:
+
+- Primary color: Deep navy blue.
+- Secondary color: Orange.
+- Background: White and light grey.
+- Typography: Modern and readable.
+
+Use:
+
+- Tailwind CSS.
+- shadcn/ui.
+- Framer Motion.
+- Lucide React icons.
+- Responsive CSS Grid and Flexbox.
+- Reusable React components.
+- Consistent spacing and typography.
+- Smooth transitions.
+- Professional loading states.
+- Skeleton loaders.
+- Toast notifications.
+- Light and dark modes.
+
+Design inspiration can come from modern platforms such as Airbnb, Uber, and other professional marketplaces, but create an original Quick Move Rwanda identity.
+
+Avoid outdated layouts, excessive gradients, unnecessary shadows, and cluttered interfaces.
+
+Ensure excellent usability on small and large screens.
+
+### 12. MULTILINGUAL SUPPORT
+
+Support:
+
+- English.
+- Kinyarwanda.
+
+Implement a language selector.
+
+All important application content, labels, forms, navigation elements, and notifications must support translation.
+
+Use an appropriate internationalization solution such as i18next.
+
+### 13. BACKEND AND DATABASE
+
+Create a secure Node.js backend using Express.js and TypeScript.
+
+Use PostgreSQL with Prisma ORM.
+
+Create database models for:
+
+- Users.
+- Roles.
+- Permissions.
+- Products.
+- Categories.
+- Product images.
+- Product attributes.
+- Locations.
+- Inquiries.
+- Advertisements.
+- Favorites.
+- Notifications.
+- Application settings.
+- Audit logs.
+
+Implement complete REST API endpoints.
+
+All production data must come from the database.
+
+Implement:
+
+- Pagination.
+- Server-side filtering.
+- Input validation.
+- Error handling.
+- Authentication middleware.
+- Authorization middleware.
+- Secure file uploads.
+- API documentation.
+
+Do not use hardcoded demonstration content in production.
+
+### 14. SECURITY
+
+Implement:
+
+- Secure password hashing.
+- JWT authentication.
+- Refresh-token handling.
+- Server-side authorization.
+- Input validation.
+- Rate limiting.
+- Secure image upload validation.
+- Environment variable protection.
+- Database security.
+- CORS configuration.
+- Secure API error handling.
+- Audit logging.
+
+Never expose private customer information or administrative credentials.
+
+### 15. CROSS-PLATFORM TESTING
+
+Test the application on:
+
+- Android.
+- iOS.
+- Windows.
+- macOS.
+- Linux.
+- Chrome.
+- Firefox.
+- Microsoft Edge.
+- Safari where supported.
+
+Verify:
+
+- Responsive layouts.
+- Authentication.
+- Navigation.
+- API connectivity.
+- Product creation.
+- Product editing.
+- Image uploads.
+- Inquiry submissions.
+- Email notifications.
+- Administrator permissions.
+- Error handling.
+
+Ensure correct behavior across different screen sizes and operating systems.
+
+### 16. BUILD AND DEPLOYMENT
+
+Prepare the application for deployment.
+
+Provide:
+
+**Web**
+- Production web build.
+- Deployment configuration.
+
+**Mobile**
+- Android APK.
+- Android App Bundle (AAB).
+- iOS build configuration.
+
+**Desktop**
+- Windows installer.
+- macOS application build.
+- Linux application package.
+
+**Backend**
+- Backend deployment configuration.
+- Database migration scripts.
+- Environment variable example file.
+- API documentation.
+- Installation instructions.
+
+Document platform-specific requirements, including signing, distribution, and deployment.
+
+### 17. DEVELOPMENT WORKFLOW
+
+Follow these development phases:
+
+Phase 1: Inspect the existing project and establish the architecture.
+
+Phase 2: Configure the React, React Native, Expo, and Tauri environments.
+
+Phase 3: Design the database and backend APIs.
+
+Phase 4: Develop the shared design system and reusable components.
+
+Phase 5: Develop the customer-facing web application.
+
+Phase 6: Develop the mobile application.
+
+Phase 7: Develop the desktop application.
+
+Phase 8: Develop the administrator dashboard.
+
+Phase 9: Connect frontend applications to backend services.
+
+Phase 10: Implement email notifications and image storage.
+
+Phase 11: Implement security and permissions.
+
+Phase 12: Test all supported platforms.
+
+Phase 13: Optimize performance and prepare production builds.
+
+Do not skip phases.
+
+Do not create fake functionality.
+
+Do not leave buttons without working actions.
+
+Do not replace backend functionality with static frontend data.
+
+Before completing each phase, test the implemented functionality.
+
+### 18. FINAL DELIVERY
+
+The final deliverable must include:
+
+1. React and TypeScript web application.
+2. React Native mobile application.
+3. Android application.
+4. iOS application.
+5. Tauri desktop application.
+6. Windows desktop build.
+7. macOS desktop build.
+8. Linux desktop build.
+9. Node.js backend.
+10. PostgreSQL database.
+11. Complete administrator management system.
+12. Customer inquiry and email notification system.
+13. Deployment configuration.
+14. Technical documentation.
+
+### FINAL DEVELOPMENT RULES
+
+The most important requirement is to build Quick Move Rwanda as a genuine cross-platform marketplace ecosystem.
+
+Use React, React Native, TypeScript, Node.js, Express.js, and PostgreSQL.
+
+Prioritize:
+
+- Modern and professional UI/UX.
+- Real application functionality.
+- Maintainable architecture.
+- Reusable components.
+- Security.
+- Performance.
+- Responsive design.
+- Consistent user experience.
+- Production-ready implementation.
+
+First inspect the existing project before modifying files.
+
+Preserve existing working functionality where appropriate.
+
+Do not overwrite existing project files without understanding their purpose.
+
+Build a complete, scalable, secure, and professional Quick Move Rwanda application.

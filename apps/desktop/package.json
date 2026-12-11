@@ -1,0 +1,22 @@
+{
+  "name": "@qmr/desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Quick Move Rwanda desktop shell (Tauri + React)",
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@qmr/web": "*",
+    "@tauri-apps/api": "^2.2.0",
+    "@tauri-apps/plugin-opener": "^2.2.2"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.2.3",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}
