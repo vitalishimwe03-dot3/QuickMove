@@ -232,7 +232,7 @@ export class ApiClient {
 }
 
 function defaultBaseUrl(): string {
-  if (typeof window !== 'undefined') return '/api';
+  if ('window' in globalThis) return '/api';
   const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env;
   return env?.API_URL || 'http://localhost:4000/api';
 }
@@ -258,6 +258,12 @@ export const productApi = {
   list: (query: Partial<ProductQuery> = {}) =>
     api.request<Paginated<Product>>('/products', { query: query as never, auth: false }),
   bySlug: (slug: string) => api.request<Product>(`/products/${encodeURIComponent(slug)}`, { auth: false }),
+  /** Same-category, similar-price ACTIVE listings (detail-page rail). */
+  related: (slugOrId: string, limit = 4) =>
+    api.request<Product[]>(`/products/${encodeURIComponent(slugOrId)}/related`, {
+      query: { limit },
+      auth: false,
+    }),
   featured: (limit = 8) =>
     api.request<Paginated<Product>>('/products', {
       query: { featured: 'true', pageSize: limit, sort: 'newest' },
@@ -320,8 +326,13 @@ export const notificationApi = {
   markAllRead: () => api.request<void>('/notifications/read-all', { method: 'PATCH' }),
 };
 
+export interface PublicSettings {
+  values: Record<string, unknown>;
+  groups: Setting[];
+}
+
 export const settingsApi = {
-  public: () => api.request<Record<string, unknown>>('/settings', { auth: false }),
+  public: () => api.request<PublicSettings>('/settings', { auth: false }),
   update: (settings: Array<{ key: string; value: unknown; group?: string }>) =>
     api.request<Setting[]>('/admin/settings', { method: 'PUT', body: { settings } }),
 };
@@ -332,7 +343,8 @@ export const locationApi = {
 
 export const statsApi = {
   dashboard: () => api.request<DashboardStats>('/admin/stats'),
-  activity: (limit = 8) => api.request<ActivityItem[]>('/admin/activity', { query: { limit } }),
+  // Backend mounts the activity feed under /admin/stats/activity — see stats.routes.ts.
+  activity: (limit = 8) => api.request<ActivityItem[]>('/admin/stats/activity', { query: { limit } }),
   inquiriesPerDay: (days = 14) =>
     api.request<Array<{ label: string; value: number }>>('/admin/stats/inquiries', { query: { days } }),
   productsByCategory: () =>
@@ -355,10 +367,10 @@ export const advertisementApi = {
   listPublic: () => api.request<Advertisement[]>('/advertisements', { auth: false }),
   adminList: (query: Record<string, string | number | undefined> = {}) =>
     api.request<Paginated<Advertisement>>('/admin/advertisements', { query: query as never }),
-  create: (input: unknown) => api.request<Advertisement>('/advertisements', { method: 'POST', body: input }),
+  create: (input: unknown) => api.request<Advertisement>('/admin/advertisements', { method: 'POST', body: input }),
   update: (id: string, input: unknown) =>
-    api.request<Advertisement>(`/advertisements/${id}`, { method: 'PATCH', body: input }),
-  remove: (id: string) => api.request<void>(`/advertisements/${id}`, { method: 'DELETE' }),
+    api.request<Advertisement>(`/admin/advertisements/${id}`, { method: 'PATCH', body: input }),
+  remove: (id: string) => api.request<void>(`/admin/advertisements/${id}`, { method: 'DELETE' }),
 };
 
 export const uploadApi = {

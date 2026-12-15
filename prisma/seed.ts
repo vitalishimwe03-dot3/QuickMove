@@ -8,6 +8,11 @@
  */
 import { PrismaClient, Prisma, UserRole } from '@prisma/client';
 import bcrypt from 'bcryptjs';
+import { config as loadEnv } from 'dotenv';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+loadEnv({ path: path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../.env') });
 
 const prisma = new PrismaClient();
 
@@ -25,6 +30,7 @@ const PERMISSIONS: Array<{ key: string; description: string }> = [
   { key: 'settings:manage', description: 'Manage application settings' },
   { key: 'audit:read', description: 'Read audit logs' },
   { key: 'user:manage', description: 'Manage staff accounts and roles' },
+  { key: 'report:manage', description: 'Moderate listing reports' },
 ];
 
 const ROLE_PERMISSIONS: Record<string, string[]> = {
@@ -41,6 +47,7 @@ const ROLE_PERMISSIONS: Record<string, string[]> = {
     'inquiry:manage',
     'advertisement:manage',
     'settings:manage',
+    'report:manage',
   ],
   CONTENT_MANAGER: [
     'dashboard:read',
@@ -51,7 +58,9 @@ const ROLE_PERMISSIONS: Record<string, string[]> = {
     'category:manage',
     'advertisement:manage',
   ],
-  CUSTOMER: [],
+  // Customers may submit their own listings; they land as PENDING until a
+  // staff member publishes them (POST /products has no publish right → PENDING).
+  CUSTOMER: ['product:create'],
 };
 
 const CATEGORIES: Array<{
@@ -203,7 +212,13 @@ const CATEGORIES: Array<{
     attributeDefs: [
       { key: 'brand', label: 'Brand', type: 'TEXT', required: true },
       { key: 'model', label: 'Model', type: 'TEXT' },
-      { key: 'condition', label: 'Condition', type: 'SELECT', options: ['New', 'Used'], required: true },
+      {
+        key: 'condition',
+        label: 'Condition',
+        type: 'SELECT',
+        options: ['New', 'Used'],
+        required: true,
+      },
       { key: 'warranty', label: 'Warranty', type: 'TEXT' },
     ],
   },
@@ -216,7 +231,13 @@ const CATEGORIES: Array<{
     attributeDefs: [
       { key: 'material', label: 'Material', type: 'TEXT' },
       { key: 'dimensions', label: 'Dimensions', type: 'TEXT' },
-      { key: 'condition', label: 'Condition', type: 'SELECT', options: ['New', 'Used'], required: true },
+      {
+        key: 'condition',
+        label: 'Condition',
+        type: 'SELECT',
+        options: ['New', 'Used'],
+        required: true,
+      },
       { key: 'color', label: 'Colour', type: 'TEXT' },
     ],
   },
@@ -227,7 +248,13 @@ const CATEGORIES: Array<{
     sortOrder: 8,
     description: 'Everything else worth advertising in Rwanda.',
     attributeDefs: [
-      { key: 'condition', label: 'Condition', type: 'SELECT', options: ['New', 'Used'], required: true },
+      {
+        key: 'condition',
+        label: 'Condition',
+        type: 'SELECT',
+        options: ['New', 'Used'],
+        required: true,
+      },
       { key: 'warranty', label: 'Warranty', type: 'TEXT' },
     ],
   },
@@ -283,7 +310,7 @@ const SETTINGS: Array<{ key: string; value: Prisma.InputJsonValue; group: string
       'Quick Move Rwanda connects customers with property owners, sellers and advertisers across Rwanda — houses, land, vehicles, electronics and furniture in one trusted marketplace.',
     group: 'company',
   },
-  { key: 'company.logo', value: '', group: 'company' },
+  { key: 'company.logo', value: '/quickmove-logo.svg', group: 'company' },
   { key: 'contact.email', value: 'info@quickmoverwanda.rw', group: 'contact' },
   { key: 'contact.phone', value: '+250 788 000 000', group: 'contact' },
   { key: 'contact.whatsapp', value: '+250 788 000 000', group: 'contact' },
@@ -291,7 +318,11 @@ const SETTINGS: Array<{ key: string; value: Prisma.InputJsonValue; group: string
   { key: 'contact.hours', value: 'Mon – Sat, 08:00 – 18:00', group: 'contact' },
   { key: 'social.facebook', value: 'https://facebook.com/quickmoverwanda', group: 'social' },
   { key: 'social.instagram', value: 'https://instagram.com/quickmoverwanda', group: 'social' },
-  { key: 'social.linkedin', value: 'https://linkedin.com/company/quickmoverwanda', group: 'social' },
+  {
+    key: 'social.linkedin',
+    value: 'https://linkedin.com/company/quickmoverwanda',
+    group: 'social',
+  },
   { key: 'social.twitter', value: 'https://x.com/quickmoverwanda', group: 'social' },
   {
     key: 'homepage.bannerTitle',
@@ -624,7 +655,9 @@ async function main() {
       });
     }
   }
-  console.log(`  ✓ ${PERMISSIONS.length} permissions, ${Object.keys(ROLE_PERMISSIONS).length} roles`);
+  console.log(
+    `  ✓ ${PERMISSIONS.length} permissions, ${Object.keys(ROLE_PERMISSIONS).length} roles`,
+  );
 
   // ── Categories ─────────────────────────────────────────────────────────
   for (const category of CATEGORIES) {
@@ -707,18 +740,72 @@ async function main() {
 
   for (const account of accounts) {
     const passwordHash = await bcrypt.hash(account.password, 12);
-    await prisma.user.upsert({
+    const accountSelect = {
+      id: true,
+      email: true,
+      passwordHash: true,
+      role: true,
+      status: true,
+    } as const;
+    const existing = await prisma.user.findUnique({
       where: { email: account.email },
-      update: { role: account.role, status: 'ACTIVE' },
-      create: {
-        email: account.email,
-        passwordHash,
-        name: account.name,
-        role: account.role,
-        status: 'ACTIVE',
-        emailVerified: true,
-      },
+      select: accountSelect,
     });
+    const legacyAccounts = existing
+      ? []
+      : await prisma.user.findMany({
+          where: { name: account.name, role: account.role },
+          select: accountSelect,
+          take: 2,
+        });
+
+    if (legacyAccounts.length > 1) {
+      throw new Error(
+        `Multiple existing ${account.role} seed accounts found; refusing to change account identity.`,
+      );
+    }
+
+    const existingAccount = existing ?? legacyAccounts[0];
+    if (existingAccount) {
+      const passwordChanged =
+        account.role === 'ADMIN' &&
+        !(await bcrypt.compare(account.password, existingAccount.passwordHash));
+      const identityChanged =
+        existingAccount.email !== account.email ||
+        existingAccount.status !== 'ACTIVE' ||
+        existingAccount.role !== account.role;
+
+      await prisma.$transaction(async (tx) => {
+        await tx.user.update({
+          where: { id: existingAccount.id },
+          data: {
+            email: account.email,
+            ...(passwordChanged && { passwordHash }),
+            name: account.name,
+            role: account.role,
+            status: 'ACTIVE',
+            emailVerified: true,
+          },
+        });
+        if (identityChanged || passwordChanged) {
+          await tx.refreshToken.updateMany({
+            where: { userId: existingAccount.id, revokedAt: null },
+            data: { revokedAt: new Date() },
+          });
+        }
+      });
+    } else {
+      await prisma.user.create({
+        data: {
+          email: account.email,
+          passwordHash,
+          name: account.name,
+          role: account.role,
+          status: 'ACTIVE',
+          emailVerified: true,
+        },
+      });
+    }
   }
   console.log(`  ✓ ${accounts.length} staff accounts`);
 
@@ -750,9 +837,8 @@ async function main() {
           publishedAt: new Date(),
           expiresAt: new Date(Date.now() + 90 * 86_400_000),
           views: Math.floor(Math.random() * 400) + 20,
-          province: Object.keys(PROVINCES).find((p) =>
-            PROVINCES[p].includes(demo.district),
-          ) ?? null,
+          province:
+            Object.keys(PROVINCES).find((p) => PROVINCES[p].includes(demo.district)) ?? null,
           district: demo.district,
           sector: demo.sector,
           contactName: 'Quick Move Rwanda',
@@ -769,9 +855,7 @@ async function main() {
             create: Object.entries(demo.attributes).map(([key, value]) => ({
               key,
               value,
-              label: key
-                .replace(/_/g, ' ')
-                .replace(/\b\w/g, (c) => c.toUpperCase()),
+              label: key.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
             })),
           },
         },

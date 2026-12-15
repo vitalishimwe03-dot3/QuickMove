@@ -6,7 +6,9 @@
   "workspaces": [
     "packages/*",
     "apps/backend",
-    "apps/web"
+    "apps/web",
+    "apps/mobile",
+    "apps/desktop"
   ],
   "scripts": {
     "typecheck": "npm run typecheck --workspaces --if-present",
@@ -18,8 +20,10 @@
     "dev": "npm run dev -w @qmr/backend & npm run dev -w @qmr/web",
     "dev:web": "npm run dev -w @qmr/web",
     "dev:backend": "npm run dev -w @qmr/backend",
-    "db:migrate": "prisma migrate dev",
-    "db:deploy": "prisma migrate deploy",
+    "dev:mobile": "npm run start -w @qmr/mobile",
+    "dev:desktop": "npm run dev -w @qmr/desktop",
+    "db:push": "prisma db push",
+    "db:generate": "prisma generate",
     "db:seed": "tsx prisma/seed.ts",
     "db:studio": "prisma studio",
     "format": "prettier --write \"**/*.{ts,tsx,json,md,css}\""

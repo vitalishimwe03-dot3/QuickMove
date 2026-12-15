@@ -1,12 +1,12 @@
-// Quick Move Rwanda — PostgreSQL schema
-// Run: npm run db:migrate   |   npm run db:seed
+// Quick Move Rwanda — MongoDB schema
+// Run: npm run db:push   |   npm run db:seed
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "mongodb"
   url      = env("DATABASE_URL")
 }
 
@@ -70,7 +70,7 @@ enum LocationType {
 // ── Identity & RBAC ──────────────────────────────────────────────────────
 
 model User {
-  id            String     @id @default(cuid())
+  id            String     @id @default(cuid()) @map("_id")
   email         String     @unique
   passwordHash  String
   name          String
@@ -80,10 +80,13 @@ model User {
   avatarUrl     String?
   emailVerified Boolean    @default(false)
 
-  refreshTokens RefreshToken[]
-  favorites     Favorite[]
-  notifications AppNotification[]
-  auditLogs     AuditLog[]
+  refreshTokens     RefreshToken[]
+  favorites         Favorite[]
+  notifications     AppNotification[]
+  auditLogs         AuditLog[]
+  passwordResets    PasswordResetToken[]
+  pushSubscriptions PushSubscription[]
+  savedSearches     SavedSearch[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -92,9 +95,9 @@ model User {
 }
 
 model RefreshToken {
-  id        String    @id @default(cuid())
+  id        String    @id @default(cuid()) @map("_id")
   userId    String
-  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   tokenHash String    @unique
   expiresAt DateTime
   revokedAt DateTime?
@@ -106,8 +109,38 @@ model RefreshToken {
   @@index([expiresAt])
 }
 
+/// Opaque single-use tokens for the forgot-password flow.
+/// Only the SHA-256 hash is stored; the raw token is emailed to the user.
+model PasswordResetToken {
+  id        String    @id @default(cuid()) @map("_id")
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  ip        String?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+/// Browser push subscriptions (PWA / web push).
+model PushSubscription {
+  id        String   @id @default(cuid()) @map("_id")
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
 model Role {
-  id          String           @id @default(cuid())
+  id          String           @id @default(cuid()) @map("_id")
   name        String           @unique
   description String?
   permissions RolePermission[]
@@ -117,7 +150,7 @@ model Role {
 }
 
 model Permission {
-  id          String           @id @default(cuid())
+  id          String           @id @default(cuid()) @map("_id")
   key         String           @unique
   description String?
   roles       RolePermission[]
@@ -126,27 +159,28 @@ model Permission {
 }
 
 model RolePermission {
+  id           String     @id @default(cuid()) @map("_id")
   roleId       String
   permissionId String
-  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
-  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   createdAt DateTime @default(now())
 
-  @@id([roleId, permissionId])
+  @@unique([roleId, permissionId])
 }
 
 // ── Catalogue ────────────────────────────────────────────────────────────
 
 model Category {
-  id            String   @id @default(cuid())
+  id            String   @id @default(cuid()) @map("_id")
   name          String
   slug          String   @unique
   description   String?
   icon          String?
   image         String?
   parentId      String?
-  parent        Category?  @relation("CategoryTree", fields: [parentId], references: [id])
+  parent        Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   children      Category[] @relation("CategoryTree")
   active        Boolean  @default(true)
   sortOrder     Int      @default(0)
@@ -162,15 +196,15 @@ model Category {
 }
 
 model Product {
-  id          String        @id @default(cuid())
+  id          String        @id @default(cuid()) @map("_id")
   title       String
   slug        String        @unique
   description String
-  price       Decimal       @db.Decimal(18, 2)
+  price       Float
   currency    String        @default("RWF")
 
   categoryId  String
-  category    Category      @relation(fields: [categoryId], references: [id])
+  category    Category      @relation(fields: [categoryId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   status      ProductStatus @default(DRAFT)
   featured    Boolean       @default(false)
@@ -183,6 +217,9 @@ model Product {
   district    String?
   sector      String?
   address     String?
+  /// Optional precise coordinates for map pins (falls back to district centroid).
+  lat         Float?
+  lng         Float?
 
   contactName  String?
   contactPhone String?
@@ -193,6 +230,7 @@ model Product {
   favorites   Favorite[]
   inquiries   Inquiry[]
   ads         Advertisement[]
+  reports     ListingReport[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -204,9 +242,9 @@ model Product {
 }
 
 model ProductImage {
-  id        String  @id @default(cuid())
+  id        String  @id @default(cuid()) @map("_id")
   productId String
-  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   url       String
   publicId  String?
   alt       String?
@@ -218,23 +256,23 @@ model ProductImage {
 }
 
 model ProductAttribute {
-  id        String  @id @default(cuid())
+  id        String  @id @default(cuid()) @map("_id")
   productId String
-  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   key       String
-  value     String  @db.Text
+  value     String
   label     String?
 
   @@index([productId, key])
 }
 
 model Location {
-  id       String       @id @default(cuid())
+  id       String       @id @default(cuid()) @map("_id")
   type     LocationType
   name     String
   code     String?
   parentId String?
-  parent   Location?    @relation("LocationTree", fields: [parentId], references: [id])
+  parent   Location?    @relation("LocationTree", fields: [parentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   children Location[]   @relation("LocationTree")
 
   createdAt DateTime @default(now())
@@ -246,9 +284,9 @@ model Location {
 // ── Engagement ───────────────────────────────────────────────────────────
 
 model Inquiry {
-  id         String        @id @default(cuid())
+  id         String        @id @default(cuid()) @map("_id")
   productId  String?
-  product    Product?      @relation(fields: [productId], references: [id], onDelete: SetNull)
+  product    Product?      @relation(fields: [productId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   name       String
   email      String
   phone      String
@@ -258,6 +296,8 @@ model Inquiry {
   /// Set by the mailer so failed deliveries can be retried from the dashboard
   emailSent  Boolean       @default(false)
   emailError String?
+  /// Computed lead score 0-100 at creation time (see backend lib/leadScore.ts)
+  leadScore  Int           @default(0)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -267,14 +307,14 @@ model Inquiry {
 }
 
 model Advertisement {
-  id        String   @id @default(cuid())
+  id        String   @id @default(cuid()) @map("_id")
   productId String
-  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  product  Product  @relation(fields: [productId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   type      AdType   @default(STANDARD)
   status    AdStatus @default(PENDING)
   startsAt  DateTime
   endsAt    DateTime
-  amount    Decimal? @db.Decimal(18, 2)
+  amount    Float?
   notes     String?
 
   createdAt DateTime @default(now())
@@ -284,11 +324,11 @@ model Advertisement {
 }
 
 model Favorite {
-  id        String   @id @default(cuid())
+  id        String   @id @default(cuid()) @map("_id")
   userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   productId String
-  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   createdAt DateTime @default(now())
 
   @@unique([userId, productId])
@@ -296,9 +336,9 @@ model Favorite {
 }
 
 model AppNotification {
-  id        String           @id @default(cuid())
+  id        String           @id @default(cuid()) @map("_id")
   userId    String?
-  user      User?            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user      User?            @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   type      NotificationType @default(SYSTEM)
   title     String
   body      String
@@ -309,10 +349,52 @@ model AppNotification {
   @@index([userId, read, createdAt])
 }
 
+/// A user's saved browse filter. When a new listing matches, the user is
+/// notified in-app, via push and (optionally) by email.
+model SavedSearch {
+  id             String    @id @default(cuid()) @map("_id")
+  userId         String
+  user           User      @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  name           String
+  /// ProductQuery-shaped payload: { q, category, province, district, minPrice, maxPrice, featured }
+  query          Json
+  emailAlerts    Boolean   @default(true)
+  lastNotifiedAt DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([userId, createdAt])
+}
+
+enum ReportStatus {
+  OPEN
+  REVIEWED
+  DISMISSED
+}
+
+/// Public "report this listing" submissions (suspected scam, wrong info, …).
+model ListingReport {
+  id        String       @id @default(cuid()) @map("_id")
+  productId String
+  product   Product      @relation(fields: [productId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  name      String?
+  email     String?
+  reason    String
+  details   String?
+  status    ReportStatus @default(OPEN)
+  /// Admin who handled the report
+  handledBy String?
+  handledAt DateTime?
+  createdAt DateTime     @default(now())
+
+  @@index([status, createdAt])
+  @@index([productId])
+}
+
 // ── Administration ───────────────────────────────────────────────────────
 
 model Setting {
-  id        String   @id @default(cuid())
+  id        String   @id @default(cuid()) @map("_id")
   key       String   @unique
   value     Json
   group     String   @default("general")
@@ -322,9 +404,9 @@ model Setting {
 }
 
 model AuditLog {
-  id        String   @id @default(cuid())
+  id        String   @id @default(cuid()) @map("_id")
   userId    String?
-  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  user      User?    @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   action    String
   entity    String
   entityId  String?

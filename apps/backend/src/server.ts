@@ -8,12 +8,12 @@ async function main(): Promise<void> {
 
   // Fail fast when the database is unreachable.
   try {
-    await prisma.$queryRaw`SELECT 1`;
+    await prisma.$runCommandRaw({ ping: 1 });
     logger.info('database connection ok');
   } catch (error) {
     logger.error('database connection failed', {
       reason: error instanceof Error ? error.message : String(error),
-      hint: 'Start PostgreSQL (docker compose up -d), set DATABASE_URL in .env, then run: npm run db:migrate && npm run db:seed',
+      hint: 'Set the MongoDB Atlas DATABASE_URL in .env, then run: npm run db:push && npm run db:seed',
     });
     process.exit(1);
   }

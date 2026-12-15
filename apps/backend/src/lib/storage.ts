@@ -20,7 +20,7 @@ const ALLOWED_TYPES: Record<string, string> = {
 export const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: env.MAX_UPLOAD_SIZE_MB * 1024 * 1024, files: 1 },
-  file: (_req, file, cb) => {
+  fileFilter: (_req: Express.Request, file: Express.Multer.File, cb: multer.FileFilterCallback) => {
     if (!ALLOWED_TYPES[file.mimetype]) {
       cb(badRequest('Only JPEG, PNG, WEBP, GIF or SVG images are allowed'));
       return;

@@ -190,6 +190,81 @@ router.post(
   }),
 );
 
+/**
+ * GET /api/products/:slug/related — similar ACTIVE listings for the detail page.
+ * Ranking: same category (+ district bonus), nearest price bands first, then views.
+ * Logged-in callers get `isInFavorite` flags; staff never see drafts here.
+ */
+router.get(
+  '/:slug/related',
+  optionalAuthenticate,
+  asyncHandler(async (req, res) => {
+    const limit = Math.min(12, Math.max(1, Number(req.query.limit) || 4));
+    const source = await resolveSlugOrId(req.params.slug!);
+    if (!source) throw notFound('Product not found');
+
+    const price = Number(source.price);
+    const low = price > 0 ? Math.max(0, price * 0.5) : undefined;
+    const high = price > 0 ? price * 2 : undefined;
+
+    const candidates = await prisma.product.findMany({
+      where: {
+        id: { not: source.id },
+        status: 'ACTIVE',
+        OR: [{ expiresAt: null }, { expiresAt: { gte: new Date() } }],
+        AND: [
+          {
+            OR: [
+              { categoryId: source.categoryId },
+              ...(source.district ? [{ district: { equals: source.district, mode: 'insensitive' as const } }] : []),
+              ...(low !== undefined && high !== undefined ? [{ price: { gte: low, lte: high } }] : []),
+            ],
+          },
+        ],
+      },
+      include: includeFull,
+      take: 60,
+    });
+
+    const score = (p: (typeof candidates)[number]): number => {
+      let s = 0;
+      if (p.categoryId === source.categoryId) s += 40;
+      if (source.district && p.district?.toLowerCase() === source.district.toLowerCase()) s += 15;
+      if (source.province && p.province?.toLowerCase() === source.province.toLowerCase()) s += 5;
+      if (price > 0) {
+        const ratio = Math.abs(Number(p.price) - price) / price;
+        s += Math.max(0, 30 * (1 - ratio));
+      }
+      s += Math.min(10, Number(p.views ?? 0) / 100);
+      if (p.featured) s += 5;
+      return s;
+    };
+
+    const ranked = candidates
+      .map((record) => ({ record, points: score(record) }))
+      .sort((a, b) => b.points - a.points)
+      .slice(0, limit)
+      .map(({ record }) => record);
+
+    let favoriteIds = new Set<string>();
+    if (req.user && ranked.length > 0) {
+      const favorites = await prisma.favorite.findMany({
+        where: { userId: req.user.id, productId: { in: ranked.map((r) => r.id) } },
+        select: { productId: true },
+      });
+      favoriteIds = new Set(favorites.map((f) => f.productId));
+    }
+
+    res.json({
+      success: true,
+      data: ranked.map((record) => ({
+        ...serializeProduct(record),
+        isInFavorite: favoriteIds.has(record.id),
+      })),
+    });
+  }),
+);
+
 // ── Protected writes ──────────────────────────────────────────────────────
 
 /** POST /api/products — create a listing. */

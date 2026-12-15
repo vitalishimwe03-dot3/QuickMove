@@ -10,7 +10,7 @@ export async function audit(
   action: string,
   entity: string,
   entityId?: string | null,
-  metadata?: Record<string, unknown>,
+  metadata?: Record<string, unknown> | null,
 ): Promise<void> {
   try {
     await prisma.auditLog.create({
@@ -19,7 +19,7 @@ export async function audit(
         action,
         entity,
         entityId: entityId ?? null,
-        metadata: metadata ?? undefined,
+        metadata: (metadata ?? undefined) as never,
         ip: clientIp(req),
         userAgent: (req.headers['user-agent'] as string | undefined)?.slice(0, 300) ?? null,
       },

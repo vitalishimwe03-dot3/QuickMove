@@ -158,7 +158,7 @@ adminRouter.delete(
     if (!existing) throw notFound('Advertisement not found');
 
     await prisma.advertisement.delete({ where: { id: existing.id } });
-    await audit(req, 'advertisement.delete', 'Advertisement', existing.id, null);
+    await audit(req, 'advertisement.delete', 'Advertisement', existing.id);
     res.json({ success: true, data: { id: existing.id } });
   }),
 );
