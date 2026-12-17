@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: quick-move-backend
+    env: node
+    repo: https://github.com/vitalishimwe03-dot3/QuickMove
+    branch: main
+    buildCommand: npm install && npm run build
+    startCommand: npm run start -w @qmr/backend
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_ACCESS_SECRET
+        sync: false
+      - key: JWT_REFRESH_SECRET
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
