@@ -32,15 +32,17 @@ export function ProductCard({ product, className }: ProductCardProps) {
     mutationFn: async () => (isFav ? favoriteApi.remove(product.id) : favoriteApi.add(product.id)),
     onMutate: async () => {
       await queryClient.cancelQueries();
-      const previous = queryClient.getQueriesData<Product[]>({ queryKey: ['favorites'] });
-      queryClient.setQueriesData<Product[]>({ queryKey: ['favorites'] }, (old) =>
-        old ? old.filter((p) => p.id !== product.id) : old,
-      );
-      return { previous };
+      const previousFavorites = queryClient.getQueriesData<Product[]>({ queryKey: ['favorites'] });
+      if (isFav) {
+        queryClient.setQueriesData<Product[]>({ queryKey: ['favorites'] }, (old) =>
+          old ? old.filter((p) => p.id !== product.id) : old,
+        );
+      }
+      return { previousFavorites };
     },
     onError: (_err, _vars, context) => {
-      if (context?.previous) {
-        for (const [key, value] of context.previous) queryClient.setQueryData(key, value);
+      if (context?.previousFavorites) {
+        for (const [key, value] of context.previousFavorites) queryClient.setQueryData(key, value);
       }
       toastError(t('common.error', { defaultValue: 'Could not update favorites' }));
     },

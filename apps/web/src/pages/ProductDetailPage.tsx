@@ -196,14 +196,19 @@ export function ProductDetailPage() {
       try {
         await navigator.share(shareData);
         return;
-      } catch {
-        /* dismissed — fall through to copy */
+      } catch (error) {
+        if (error instanceof DOMException && error.name === 'AbortError') return;
+        /* Other share failures fall through to copy */
       }
     }
     const ok = await copyToClipboard(canonical);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 2000);
-    if (ok) toastSuccess(t('common.copied', { defaultValue: 'Link copied' }));
+    if (ok) {
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+      toastSuccess(t('common.copied', { defaultValue: 'Link copied' }));
+    } else {
+      toastError(t('common.error', { defaultValue: 'Could not copy the link' }));
+    }
   }
 
   return (

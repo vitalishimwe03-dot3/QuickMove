@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   Search,
   Home,
@@ -43,6 +43,12 @@ const CATEGORY_ICONS: Record<string, typeof Home> = {
   electronics: Tv,
   furniture: Sofa,
 };
+
+const HERO_BACKGROUND_IMAGES = [
+  'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=2200&q=85',
+  'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=2200&q=85',
+  'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=2200&q=85',
+];
 
 function categoryIcon(category: Category) {
   return CATEGORY_ICONS[category.slug] ?? LayoutGrid;
@@ -106,6 +112,8 @@ export function HomePage() {
   const user = useAuthStore((s) => s.user);
   const recentItems = useRecentStore((s) => s.items);
   const [search, setSearch] = useState('');
+  const [heroSlide, setHeroSlide] = useState(0);
+  const prefersReducedMotion = useReducedMotion();
 
   const lang = i18n.language?.startsWith('rw') ? 'rw' : 'en';
   const bannerTitle = settingValue<string>(settings, 'homepage.bannerTitle', '');
@@ -124,6 +132,16 @@ export function HomePage() {
     queryKey: ['products', 'recent'],
     queryFn: () => productApi.recent(8),
   });
+
+  useEffect(() => {
+    if (prefersReducedMotion) return;
+
+    const interval = window.setInterval(() => {
+      setHeroSlide((current) => (current + 1) % HERO_BACKGROUND_IMAGES.length);
+    }, 7000);
+
+    return () => window.clearInterval(interval);
+  }, [prefersReducedMotion]);
 
   const adProducts = (ads.data ?? [])
     .map((ad) => ad.product)
@@ -147,6 +165,21 @@ export function HomePage() {
     <div>
       {/* Hero */}
       <section className="relative overflow-hidden bg-brand text-white">
+        <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+          <AnimatePresence initial={false}>
+            <motion.div
+              key={HERO_BACKGROUND_IMAGES[heroSlide]}
+              className="absolute inset-0 bg-cover bg-center"
+              style={{ backgroundImage: `url("${HERO_BACKGROUND_IMAGES[heroSlide]}")` }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 1.5, ease: 'easeInOut' }}
+            />
+          </AnimatePresence>
+          <div className="absolute inset-0 bg-brand/60" />
+          <div className="absolute inset-0 bg-gradient-to-r from-brand via-brand/90 to-brand/50" />
+        </div>
         <div
           className="pointer-events-none absolute -right-24 -top-32 h-[28rem] w-[28rem] rounded-full bg-brand-orange/15 blur-3xl"
           aria-hidden="true"
@@ -155,7 +188,7 @@ export function HomePage() {
           className="pointer-events-none absolute -left-32 bottom-[-8rem] h-96 w-96 rounded-full border border-white/10"
           aria-hidden="true"
         />
-        <div className="page-container relative py-14 sm:py-20 lg:py-24">
+        <div className="page-container relative z-10 py-14 sm:py-20 lg:py-24">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
@@ -62,6 +62,19 @@ export function BrowsePage() {
   );
   const [featuredOnly, setFeaturedOnly] = useState(() => initial('featured') === 'true');
   const [page, setPage] = useState(1);
+
+  useEffect(() => {
+    syncUrl({
+      q,
+      category: categorySlug,
+      province,
+      district,
+      minPrice,
+      maxPrice,
+      sort: sort !== 'newest' ? sort : '',
+      featured: featuredOnly ? 'true' : '',
+    });
+  }, [q, categorySlug, province, district, minPrice, maxPrice, sort, featuredOnly]);
 
   // Keep URL + localStorage in sync (deep-linkable, shareable results).
   function syncUrl(next: Record<string, string>) {

@@ -482,7 +482,19 @@ router.delete(
     });
     if (!existing) throw notFound('Product not found');
 
-    await prisma.product.delete({ where: { id: existing.id } });
+    await prisma.$transaction([
+      prisma.productImage.deleteMany({ where: { productId: existing.id } }),
+      prisma.productAttribute.deleteMany({ where: { productId: existing.id } }),
+      prisma.favorite.deleteMany({ where: { productId: existing.id } }),
+      prisma.advertisement.deleteMany({ where: { productId: existing.id } }),
+      prisma.listingReport.deleteMany({ where: { productId: existing.id } }),
+      prisma.inquiry.updateMany({
+        where: { productId: existing.id },
+        data: { productId: null },
+      }),
+      prisma.product.delete({ where: { id: existing.id } }),
+    ]);
+
     for (const image of existing.images) {
       if (image.publicId) void removeImage(image.publicId);
     }
