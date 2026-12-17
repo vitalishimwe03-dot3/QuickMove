@@ -14,7 +14,7 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
-    "build": "npm run build -w @qmr/web && npm run build -w @qmr/backend",
+    "build": "npm run db:generate && npm run build -w @qmr/web && npm run build -w @qmr/backend",
     "build:web": "npm run build -w @qmr/web",
     "build:backend": "npm run build -w @qmr/backend",
     "dev": "npm run dev -w @qmr/backend & npm run dev -w @qmr/web",
@@ -39,6 +39,6 @@
     "typescript": "^5.7.2"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=20 <25"
   }
 }
