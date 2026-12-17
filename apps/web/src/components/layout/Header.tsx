@@ -28,7 +28,9 @@ function Logo() {
   const logo = settingValue<string>(settings, 'company.logo', '');
   const name = settingValue<string>(settings, 'company.name', 'Quick Move Rwanda');
   const { main, tag } = splitBrandName(name);
-  const customLogo = Boolean(logo) && !/quickmove-logo\.svg$/i.test(logo);
+  const customLogo =
+    Boolean(logo) &&
+    !/(quickmove-logo(?:-(?:dark|mono|horizontal))?|quickmove-mark)\.svg$/i.test(logo);
   return (
     <Link to="/" className="group flex shrink-0 items-center gap-2.5" aria-label={name}>
       {customLogo ? (

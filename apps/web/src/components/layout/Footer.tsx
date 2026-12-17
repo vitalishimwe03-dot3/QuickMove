@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Facebook, Instagram, Linkedin, Twitter, Mail, Phone, MapPin, Clock } from 'lucide-react';
 import { useSettings } from '@/lib/hooks';
-import { settingValue, splitBrandName } from '@/lib/utils';
+import { settingValue } from '@/lib/utils';
 import { telHref, whatsappHref } from '@/lib/contact';
 import { MessageCircle } from 'lucide-react';
 
@@ -11,7 +11,6 @@ export function Footer() {
   const settings = useSettings();
 
   const name = settingValue<string>(settings, 'company.name', 'Quick Move Rwanda');
-  const { main, tag } = splitBrandName(name);
   const description = settingValue<string>(
     settings,
     'company.description',
@@ -25,7 +24,7 @@ export function Footer() {
 
   const socials = [
     { label: 'Facebook', href: settingValue<string>(settings, 'social.facebook', ''), Icon: Facebook },
-    { label: 'Instagram', href: settingValue<string>(settings, 'social.instagram', ''), Icon: Instagram },
+    { label: 'Instagram', href: 'https://instagram.com/quicks_move_rwanda/', Icon: Instagram },
     { label: 'LinkedIn', href: settingValue<string>(settings, 'social.linkedin', ''), Icon: Linkedin },
     { label: 'Twitter / X', href: settingValue<string>(settings, 'social.twitter', ''), Icon: Twitter },
   ].filter((s) => s.href);
@@ -34,14 +33,8 @@ export function Footer() {
     <footer className="mt-16 border-t bg-brand text-white">
       <div className="page-container grid gap-10 py-12 md:grid-cols-2 lg:grid-cols-4">
         <div>
-          <div className="flex items-center gap-2.5">
-            <img src="/quickmove-mark.svg" alt="" className="h-10 w-10" />
-            <span className="leading-none">
-              <span className="block font-display text-lg font-bold">{main}</span>
-              <span className="mt-1 block text-[10px] font-bold tracking-[0.3em] text-brand-orange">
-                {tag}
-              </span>
-            </span>
+          <div className="flex items-center">
+            <img src="/quickmove-logo-dark.svg" alt={name} className="h-12 w-auto max-w-[230px]" />
           </div>
           <p className="mt-3 text-sm leading-relaxed text-white/70">{description}</p>
           {socials.length > 0 && (

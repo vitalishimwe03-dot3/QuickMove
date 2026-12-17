@@ -177,8 +177,8 @@ export function HomePage() {
               transition={{ duration: 1.5, ease: 'easeInOut' }}
             />
           </AnimatePresence>
-          <div className="absolute inset-0 bg-brand/60" />
-          <div className="absolute inset-0 bg-gradient-to-r from-brand via-brand/90 to-brand/50" />
+          <div className="absolute inset-0 bg-brand/20" />
+          <div className="absolute inset-0 bg-gradient-to-r from-brand/65 via-brand/35 to-brand/20" />
         </div>
         <div
           className="pointer-events-none absolute -right-24 -top-32 h-[28rem] w-[28rem] rounded-full bg-brand-orange/15 blur-3xl"

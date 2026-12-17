@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 120" role="img" aria-labelledby="title desc">
+  <title id="title">Quick Move Rwanda monochrome logo</title>
+  <desc id="desc">Single-color Quick Move Rwanda logo</desc>
+  <g transform="translate(12 12)" fill="#0B1F4D" stroke="#0B1F4D">
+    <path fill-rule="evenodd" d="
+      M48 8C25.9 8 8 25.9 8 48C8 70.1 25.9 88 48 88C70.1 88 88 70.1 88 48C88 25.9 70.1 8 48 8ZM48 24C34.7 24 24 34.7 24 48C24 61.3 34.7 72 48 72C61.3 72 72 61.3 72 48C72 34.7 61.3 24 48 24Z"/>
+    <path d="M31 35h5l3.2 16.2c.5 2.5 2.7 4.3 5.3 4.3h16.9l5.6-12.4H38" fill="none" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="46" cy="62.5" r="3.5"/>
+    <circle cx="59.5" cy="62.5" r="3.5"/>
+    <path d="M60 60l23 23v-9.5l-6.5-6.5-16.5-16z"/>
+  </g>
+  <g fill="#0B1F4D" font-family="Sora, Inter, 'Segoe UI', Arial, sans-serif">
+    <text x="124" y="67" font-size="40" font-weight="800" letter-spacing="-1.2">QUICK MOVE</text>
+    <text x="126" y="94" font-size="16" font-weight="800" letter-spacing="8">RWANDA</text>
+  </g>
+</svg>

@@ -1,12 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 120" role="img" aria-labelledby="title desc">
-  <title id="title">Quick Move Rwanda logo</title>
-  <desc id="desc">A navy house-mark plus an orange motion swoosh, with the Quick Move Rwanda name in navy and orange</desc>
-  <!-- mark: rounded navy field -->
-  <rect x="20" y="12" width="96" height="96" rx="22" fill="#0D1F40"/>
-  <!-- white house + forward arrow -->
-  <path d="M41 53a4 4 0 0 1 4-4h30a4 4 0 0 1 4 4v15a4 4 0 0 1-4 4H45a4 4 0 0 1-4-4z" fill="#FFFFFF"/>
-  <path d="M75 49l12 12-12 12v-16H63v16z" fill="#F96818"/>
-  <!-- wordmark -->
-  <text x="140" y="62" fill="#0D1F40" font-family="Sora, 'Segoe UI', Inter, Arial, sans-serif" font-size="38" font-weight="800" letter-spacing="-0.5">Quick Move</text>
-  <text x="142" y="96" fill="#F96818" font-family="'Segoe UI', Inter, Arial, sans-serif" font-size="16" font-weight="700" letter-spacing="7">RWANDA</text>
+  <title id="title">Quick Move Rwanda primary logo</title>
+  <desc id="desc">The Quick Move Rwanda Q shopping cart and forward arrow mark with the brand wordmark</desc>
+  <g transform="translate(12 12)">
+    <path fill="#0B1F4D" fill-rule="evenodd" d="
+      M48 8C25.9 8 8 25.9 8 48C8 70.1 25.9 88 48 88C70.1 88 88 70.1 88 48C88 25.9 70.1 8 48 8ZM48 24C34.7 24 24 34.7 24 48C24 61.3 34.7 72 48 72C61.3 72 72 61.3 72 48C72 34.7 61.3 24 48 24Z"/>
+    <path d="M31 35h5l3.2 16.2c.5 2.5 2.7 4.3 5.3 4.3h16.9l5.6-12.4H38" fill="none" stroke="#FF7900" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="46" cy="62.5" r="3.5" fill="#FF7900"/>
+    <circle cx="59.5" cy="62.5" r="3.5" fill="#FF7900"/>
+    <path d="M60 60l23 23v-9.5l-6.5-6.5-16.5-16z" fill="#FF7900"/>
+    <path d="M69 69l14 14v-8L69 61z" fill="#FFFFFF"/>
+  </g>
+  <g font-family="Sora, Inter, 'Segoe UI', Arial, sans-serif">
+    <text x="124" y="67" fill="#0B1F4D" font-size="40" font-weight="800" letter-spacing="-1.2">QUICK MOVE</text>
+    <text x="126" y="94" fill="#FF7900" font-size="16" font-weight="800" letter-spacing="8">RWANDA</text>
+  </g>
 </svg>

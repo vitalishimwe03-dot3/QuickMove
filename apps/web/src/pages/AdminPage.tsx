@@ -89,6 +89,8 @@ interface ProductFormValues {
   attributesText: string;
 }
 
+const MAX_PRODUCT_IMAGES = 20;
+
 const EMPTY_PRODUCT: ProductFormValues = {
   title: '',
   description: '',
@@ -171,22 +173,41 @@ function ProductFormDialog({
     setValues((v) => ({ ...v, [key]: value }));
   }
 
-  async function onFiles(files: FileList | null) {
-    if (!files || files.length === 0) return;
+  async function onFiles(files: File[]) {
+    if (files.length === 0) return;
+    const currentImageCount = values.imageUrls.split('\n').filter((url) => url.trim()).length;
+    if (currentImageCount + files.length > MAX_PRODUCT_IMAGES) {
+      setLocalError(
+        t('admin.imageLimit', {
+          defaultValue: `A listing can have at most ${MAX_PRODUCT_IMAGES} images.`,
+        }),
+      );
+      return;
+    }
+
+    setLocalError(null);
     setUploading(true);
+    const urls: string[] = [];
+    let firstError: unknown;
+    let uploadFailed = false;
     try {
-      const urls: string[] = [];
-      for (const file of Array.from(files)) {
-        const stored = await uploadApi.image(file);
-        urls.push(stored.url);
+      for (const file of files) {
+        try {
+          const stored = await uploadApi.image(file);
+          urls.push(stored.url);
+        } catch (err) {
+          if (!uploadFailed) firstError = err;
+          uploadFailed = true;
+        }
       }
-      setValues((v) => ({
-        ...v,
-        imageUrls: [v.imageUrls, ...urls].filter(Boolean).join('\n'),
-      }));
-      toastSuccess(t('admin.uploaded', { defaultValue: 'Images uploaded' }));
-    } catch (err) {
-      onApiError(err);
+      if (urls.length > 0) {
+        setValues((v) => ({
+          ...v,
+          imageUrls: [v.imageUrls, ...urls].filter(Boolean).join('\n'),
+        }));
+      }
+      if (uploadFailed) onApiError(firstError);
+      else toastSuccess(t('admin.uploaded', { defaultValue: 'Images uploaded' }));
     } finally {
       setUploading(false);
     }
@@ -211,6 +232,17 @@ function ProductFormDialog({
     if (!values.categoryId)
       return setLocalError(t('admin.categoryRequired', { defaultValue: 'Choose a category' }));
 
+    const imageUrls = values.imageUrls
+      .split('\n')
+      .map((url) => url.trim())
+      .filter(Boolean);
+    if (imageUrls.length > MAX_PRODUCT_IMAGES)
+      return setLocalError(
+        t('admin.imageLimit', {
+          defaultValue: `A listing can have at most ${MAX_PRODUCT_IMAGES} images.`,
+        }),
+      );
+
     const payload = {
       title: values.title.trim(),
       description: values.description.trim(),
@@ -226,11 +258,7 @@ function ProductFormDialog({
       contactEmail: values.contactEmail.trim() || null,
       featured: values.featured,
       status: values.status,
-      images: values.imageUrls
-        .split('\n')
-        .map((s) => s.trim())
-        .filter(Boolean)
-        .map((url, i) => ({ url, sortOrder: i })),
+      images: imageUrls.map((url, i) => ({ url, sortOrder: i })),
       attributes: parseAttributes(values.attributesText),
     };
 
@@ -266,7 +294,7 @@ function ProductFormDialog({
           <DialogDescription>
             {t('admin.productFormHint', {
               defaultValue:
-                'Attributes: one per line as key=value (e.g. bedrooms=3). Images: one URL per line, or upload below.',
+                'Attributes: one per line as key=value (e.g. bedrooms=3). Add up to 20 images by URL or upload multiple files below.',
             })}
           </DialogDescription>
         </DialogHeader>
@@ -430,7 +458,9 @@ function ProductFormDialog({
             </div>
             <div className="space-y-1.5 sm:col-span-2">
               <Label htmlFor="pf-images">
-                {t('admin.images', { defaultValue: 'Images (URL per line)' })}
+                {t('admin.productImagesLabel', {
+                  defaultValue: 'Images (up to 20, URL per line)',
+                })}
               </Label>
               <Textarea
                 id="pf-images"
@@ -449,9 +479,23 @@ function ProductFormDialog({
                 type="file"
                 accept="image/*"
                 multiple
-                disabled={uploading}
-                onChange={(e) => void onFiles(e.target.files)}
+                disabled={
+                  uploading ||
+                  values.imageUrls.split('\n').filter((url) => url.trim()).length >=
+                    MAX_PRODUCT_IMAGES
+                }
+                onChange={(e) => {
+                  const files = Array.from(e.currentTarget.files ?? []);
+                  e.currentTarget.value = '';
+                  void onFiles(files);
+                }}
               />
+              <p className="text-sm text-muted-foreground">
+                {t('admin.imageCount', {
+                  count: values.imageUrls.split('\n').filter((url) => url.trim()).length,
+                  defaultValue: '{{count}}/20 images',
+                })}
+              </p>
               {uploading && (
                 <p className="text-sm text-muted-foreground">
                   {t('common.uploading', { defaultValue: 'Uploading…' })}
