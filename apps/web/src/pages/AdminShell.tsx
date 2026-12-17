@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
@@ -11,6 +11,7 @@ import {
   Megaphone,
   Settings as SettingsIcon,
   ScrollText,
+  ShieldCheck,
   LogOut,
   Home,
   Plus,
@@ -36,6 +37,7 @@ export const ADMIN_NAV = [
   { to: '/admin/inquiries', key: 'admin.inquiries', Icon: Inbox, end: false },
   { to: '/admin/advertisements', key: 'admin.advertisements', Icon: Megaphone, end: false },
   { to: '/admin/settings', key: 'admin.settings', Icon: SettingsIcon, end: false },
+  { to: '/admin/roles', key: 'admin.rolePermissions', Icon: ShieldCheck, end: false },
   { to: '/admin/audit-logs', key: 'admin.auditLogs', Icon: ScrollText, end: false },
 ] as const;
 
@@ -78,52 +80,97 @@ export function AdminLayout() {
 
   const nav = (
     <nav className="space-y-1" aria-label="Admin">
-      {ADMIN_NAV.map(({ to, key, Icon, end }) => (
-        <NavLink
-          key={to}
-          to={to}
-          end={end}
-          onClick={() => setMobileOpen(false)}
-          className={({ isActive }) =>
-            cn(
-              'flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors hover:bg-secondary',
-              isActive && 'bg-brand text-white hover:bg-brand-soft',
-              sidebarCollapsed && 'lg:justify-center lg:px-2',
-            )
-          }
-          title={sidebarCollapsed ? t(key, { defaultValue: key.split('.')[1] }) : undefined}
-        >
-          <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span className={cn(sidebarCollapsed && 'lg:sr-only')}>
-            {t(key, { defaultValue: key.split('.')[1] })}
-          </span>
-        </NavLink>
-      ))}
-      <div className="border-t pt-3">
+      {ADMIN_NAV.filter(({ to }) => to !== '/admin/roles' || user.role === 'SUPER_ADMIN').map(
+        ({ to, key, Icon, end }) => {
+          const label = t(key, { defaultValue: key.split('.')[1] });
+          return (
+            <NavLink
+              key={to}
+              to={to}
+              end={end}
+              onClick={() => setMobileOpen(false)}
+              title={sidebarCollapsed ? label : undefined}
+              className={({ isActive }) =>
+                cn(
+                  'group relative flex items-center gap-3 rounded-xl py-2 pl-2 pr-3 text-sm font-medium transition-colors',
+                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background',
+                  sidebarCollapsed && 'lg:justify-center lg:px-2 lg:gap-0',
+                  isActive
+                    ? 'bg-brand text-white shadow-sm dark:bg-brand-soft'
+                    : 'text-foreground/80 hover:bg-secondary hover:text-foreground',
+                )
+              }
+            >
+              {({ isActive }) => (
+                <>
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors',
+                      isActive
+                        ? 'bg-white/15 text-white'
+                        : 'bg-secondary text-brand dark:bg-white/10 dark:text-white group-hover:bg-brand-orange/10 group-hover:text-brand-orange',
+                    )}
+                  >
+                    <Icon className="h-[18px] w-[18px]" strokeWidth={isActive ? 2.2 : 2} />
+                  </span>
+                  <span
+                    className={cn(
+                      'truncate',
+                      sidebarCollapsed && 'lg:sr-only',
+                    )}
+                  >
+                    {label}
+                  </span>
+                  {isActive && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-y-2 left-0 w-1 rounded-r-full bg-brand-orange"
+                    />
+                  )}
+                </>
+              )}
+            </NavLink>
+          );
+        },
+      )}
+      <div className="mt-3 border-t pt-3">
         <Link
           to="/"
-          className={cn(
-            'flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-secondary',
-            sidebarCollapsed && 'lg:justify-center lg:px-2',
-          )}
           title={sidebarCollapsed ? t('nav.home') : undefined}
+          className={cn(
+            'group flex items-center gap-3 rounded-xl py-2 pl-2 pr-3 text-sm font-medium text-foreground/80 transition-colors hover:bg-secondary hover:text-foreground',
+            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background',
+            sidebarCollapsed && 'lg:justify-center lg:px-2 lg:gap-0',
+          )}
         >
-          <Home className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span
+            aria-hidden="true"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-brand transition-colors dark:bg-white/10 dark:text-white group-hover:bg-brand-orange/10 group-hover:text-brand-orange"
+          >
+            <Home className="h-[18px] w-[18px]" />
+          </span>
           <span className={cn(sidebarCollapsed && 'lg:sr-only')}>{t('nav.home')}</span>
         </Link>
         <button
           type="button"
-          className={cn(
-            'flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-destructive hover:bg-destructive/10',
-            sidebarCollapsed && 'lg:justify-center lg:px-2',
-          )}
           title={sidebarCollapsed ? t('common.signOut') : undefined}
+          className={cn(
+            'group flex w-full items-center gap-3 rounded-xl py-2 pl-2 pr-3 text-left text-sm font-medium text-destructive transition-colors hover:bg-destructive/10',
+            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background',
+            sidebarCollapsed && 'lg:justify-center lg:px-2 lg:gap-0',
+          )}
           onClick={async () => {
             await logout();
             navigate('/');
           }}
         >
-          <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span
+            aria-hidden="true"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-destructive/10 text-destructive transition-colors group-hover:bg-destructive/20"
+          >
+            <LogOut className="h-[18px] w-[18px]" />
+          </span>
           <span className={cn(sidebarCollapsed && 'lg:sr-only')}>{t('common.signOut')}</span>
         </button>
       </div>
@@ -148,18 +195,42 @@ export function AdminLayout() {
         >
           <div
             className={cn(
-              'mb-3 flex items-center justify-between gap-2',
-              sidebarCollapsed && 'justify-center',
+              'mb-4 flex items-center gap-2',
+              sidebarCollapsed ? 'flex-col' : 'justify-between',
             )}
           >
-            <p
+            <div
               className={cn(
-                'px-2 font-display text-sm font-bold text-brand dark:text-white',
-                sidebarCollapsed && 'sr-only',
+                'flex min-w-0 items-center gap-2.5',
+                sidebarCollapsed && 'justify-center',
               )}
             >
-              {t('admin.pageTitle', { defaultValue: 'Administrator' })}
-            </p>
+              <Link
+                to="/"
+                aria-label={t('nav.home')}
+                title={sidebarCollapsed ? t('nav.home') : undefined}
+                className="shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <img
+                  src="/quickmove-mark.svg"
+                  alt=""
+                  className="h-10 w-10 rounded-xl shadow-sm ring-1 ring-black/5 transition-transform duration-200 hover:-translate-y-0.5"
+                />
+              </Link>
+              {!sidebarCollapsed && (
+                <div className="min-w-0 leading-none">
+                  <p className="truncate font-display text-[15px] font-extrabold tracking-tight text-brand dark:text-white">
+                    Quick Move
+                  </p>
+                  <p className="mt-1 text-[10px] font-bold tracking-[0.3em] text-brand-orange">
+                    RWANDA
+                  </p>
+                  <p className="mt-1.5 truncate text-[11px] font-medium text-muted-foreground">
+                    {t('admin.pageTitle', { defaultValue: 'Administrator' })}
+                  </p>
+                </div>
+              )}
+            </div>
             <Button
               type="button"
               variant="ghost"
@@ -186,13 +257,17 @@ export function AdminLayout() {
               sidebarCollapsed && 'justify-center px-0',
             )}
           >
-            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand/10 text-xs font-bold text-brand dark:bg-white/10 dark:text-white">
-              {user.name
+            <span
+              aria-hidden="true"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-bold text-white ring-2 ring-brand-orange/30 dark:bg-white/15"
+            >
+              {(user.name || user.email)
                 .split(/\s+/)
+                .filter(Boolean)
                 .slice(0, 2)
                 .map((part) => part[0])
                 .join('')
-                .toUpperCase()}
+                .toUpperCase() || '?'}
             </span>
             <span className={cn('min-w-0', sidebarCollapsed && 'sr-only')}>
               <span className="block truncate text-sm font-semibold">{user.name}</span>

@@ -14,6 +14,7 @@ import adminProductRoutes from './admin/product.routes';
 import adminStatsRoutes from './admin/stats.routes';
 import adminUserRoutes from './admin/user.routes';
 import adminAuditRoutes from './admin/audit.routes';
+import adminRoleRoutes from './admin/role.routes';
 
 const router = Router();
 
@@ -35,6 +36,7 @@ router.use('/admin/inquiries', adminInquiryRoutes);
 router.use('/admin/stats', adminStatsRoutes);
 router.use('/admin/users', adminUserRoutes);
 router.use('/admin/audit-logs', adminAuditRoutes);
+router.use('/admin/roles', adminRoleRoutes);
 router.use('/admin/settings', settingsAdmin);
 router.use('/admin/advertisements', adsAdmin);
 

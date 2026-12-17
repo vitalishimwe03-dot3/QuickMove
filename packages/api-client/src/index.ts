@@ -233,7 +233,8 @@ export class ApiClient {
 
 function defaultBaseUrl(): string {
   if ('window' in globalThis) return '/api';
-  const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env;
+  const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process
+    ?.env;
   return env?.API_URL || 'http://localhost:4000/api';
 }
 
@@ -257,7 +258,8 @@ export const authApi = {
 export const productApi = {
   list: (query: Partial<ProductQuery> = {}) =>
     api.request<Paginated<Product>>('/products', { query: query as never, auth: false }),
-  bySlug: (slug: string) => api.request<Product>(`/products/${encodeURIComponent(slug)}`, { auth: false }),
+  bySlug: (slug: string) =>
+    api.request<Product>(`/products/${encodeURIComponent(slug)}`, { auth: false }),
   /** Same-category, similar-price ACTIVE listings (detail-page rail). */
   related: (slugOrId: string, limit = 4) =>
     api.request<Product[]>(`/products/${encodeURIComponent(slugOrId)}/related`, {
@@ -270,8 +272,12 @@ export const productApi = {
       auth: false,
     }),
   recent: (limit = 8) =>
-    api.request<Paginated<Product>>('/products', { query: { pageSize: limit, sort: 'newest' }, auth: false }),
-  visit: (id: string) => api.request<void>(`/products/${id}/visit`, { method: 'POST', auth: false }),
+    api.request<Paginated<Product>>('/products', {
+      query: { pageSize: limit, sort: 'newest' },
+      auth: false,
+    }),
+  visit: (id: string) =>
+    api.request<void>(`/products/${id}/visit`, { method: 'POST', auth: false }),
   create: (input: unknown) => api.request<Product>('/products', { method: 'POST', body: input }),
   update: (id: string, input: unknown) =>
     api.request<Product>(`/products/${id}`, { method: 'PATCH', body: input }),
@@ -287,7 +293,8 @@ export const productApi = {
 export const categoryApi = {
   list: (includeInactive = false) =>
     api.request<Category[]>('/categories', { query: { includeInactive }, auth: false }),
-  bySlug: (slug: string) => api.request<Category>(`/categories/${encodeURIComponent(slug)}`, { auth: false }),
+  bySlug: (slug: string) =>
+    api.request<Category>(`/categories/${encodeURIComponent(slug)}`, { auth: false }),
   create: (input: unknown) => api.request<Category>('/categories', { method: 'POST', body: input }),
   update: (id: string, input: unknown) =>
     api.request<Category>(`/categories/${id}`, { method: 'PATCH', body: input }),
@@ -315,20 +322,32 @@ export const inquiryApi = {
 
 export const favoriteApi = {
   list: () => api.request<Product[]>('/favorites'),
-  add: (productId: string) => api.request<{ productId: string }>('/favorites', { method: 'POST', body: { productId } }),
-  remove: (productId: string) =>
-    api.request<void>(`/favorites/${productId}`, { method: 'DELETE' }),
+  add: (productId: string) =>
+    api.request<{ productId: string }>('/favorites', { method: 'POST', body: { productId } }),
+  remove: (productId: string) => api.request<void>(`/favorites/${productId}`, { method: 'DELETE' }),
 };
 
 export const notificationApi = {
   list: () => api.request<AppNotification[]>('/notifications'),
-  markRead: (id: string) => api.request<AppNotification>(`/notifications/${id}/read`, { method: 'PATCH' }),
+  markRead: (id: string) =>
+    api.request<AppNotification>(`/notifications/${id}/read`, { method: 'PATCH' }),
   markAllRead: () => api.request<void>('/notifications/read-all', { method: 'PATCH' }),
 };
 
 export interface PublicSettings {
   values: Record<string, unknown>;
   groups: Setting[];
+}
+
+export interface AdminRolePermission {
+  name: 'SUPER_ADMIN' | 'ADMIN' | 'CONTENT_MANAGER';
+  description: string | null;
+  permissions: Permission[];
+}
+
+export interface AdminRoles {
+  roles: AdminRolePermission[];
+  availablePermissions: Permission[];
 }
 
 export const settingsApi = {
@@ -344,9 +363,12 @@ export const locationApi = {
 export const statsApi = {
   dashboard: () => api.request<DashboardStats>('/admin/stats'),
   // Backend mounts the activity feed under /admin/stats/activity — see stats.routes.ts.
-  activity: (limit = 8) => api.request<ActivityItem[]>('/admin/stats/activity', { query: { limit } }),
+  activity: (limit = 8) =>
+    api.request<ActivityItem[]>('/admin/stats/activity', { query: { limit } }),
   inquiriesPerDay: (days = 14) =>
-    api.request<Array<{ label: string; value: number }>>('/admin/stats/inquiries', { query: { days } }),
+    api.request<Array<{ label: string; value: number }>>('/admin/stats/inquiries', {
+      query: { days },
+    }),
   productsByCategory: () =>
     api.request<Array<{ label: string; value: number }>>('/admin/stats/products-by-category'),
 };
@@ -358,6 +380,15 @@ export const userApi = {
     api.request<User>(`/admin/users/${id}`, { method: 'PATCH', body: input }),
 };
 
+export const roleApi = {
+  list: () => api.request<AdminRoles>('/admin/roles'),
+  updatePermissions: (roleName: 'ADMIN' | 'CONTENT_MANAGER', permissions: Permission[]) =>
+    api.request<{ name: string; permissions: Permission[] }>(
+      `/admin/roles/${roleName}/permissions`,
+      { method: 'PUT', body: { permissions } },
+    ),
+};
+
 export const auditApi = {
   list: (query: Record<string, string | number | undefined> = {}) =>
     api.request<Paginated<AuditLog>>('/admin/audit-logs', { query: query as never }),
@@ -367,7 +398,8 @@ export const advertisementApi = {
   listPublic: () => api.request<Advertisement[]>('/advertisements', { auth: false }),
   adminList: (query: Record<string, string | number | undefined> = {}) =>
     api.request<Paginated<Advertisement>>('/admin/advertisements', { query: query as never }),
-  create: (input: unknown) => api.request<Advertisement>('/admin/advertisements', { method: 'POST', body: input }),
+  create: (input: unknown) =>
+    api.request<Advertisement>('/admin/advertisements', { method: 'POST', body: input }),
   update: (id: string, input: unknown) =>
     api.request<Advertisement>(`/admin/advertisements/${id}`, { method: 'PATCH', body: input }),
   remove: (id: string) => api.request<void>(`/admin/advertisements/${id}`, { method: 'DELETE' }),

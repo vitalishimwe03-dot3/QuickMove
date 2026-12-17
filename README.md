@@ -4,18 +4,18 @@ A curated, Rwanda-first marketplace for houses, apartments, land, commercial pro
 
 ## Monorepo layout
 
-| Path | What it is |
-| --- | --- |
-| `apps/web` | React + Vite + Tailwind storefront and admin console (EN/RW i18n, dark mode) |
-| `apps/backend` | Express + Prisma (MongoDB Atlas) REST API, JWT auth, RBAC, uploads, mailer |
-| `apps/mobile` | Expo (React Native) browse/detail shell wired to the shared API client |
-| `apps/desktop` | Tauri shell that embeds the built web app (`frontendDist: ../web/dist`) |
-| `packages/shared-types` | DTOs, enums, permissions |
-| `packages/shared-validation` | Zod schemas shared by API + forms |
-| `packages/shared-utils` | Formatting, slugs, pagination helpers |
-| `packages/business-logic` | Status-transition rules, attribute validation, email templates |
-| `packages/api-client` | Typed fetch client (access token + http-only refresh cookie, single-flight refresh) |
-| `packages/design-tokens` | Brand colours/fonts |
+| Path                         | What it is                                                                          |
+| ---------------------------- | ----------------------------------------------------------------------------------- |
+| `apps/web`                   | React + Vite + Tailwind storefront and admin console (EN/RW i18n, dark mode)        |
+| `apps/backend`               | Express + Prisma (MongoDB Atlas) REST API, JWT auth, RBAC, uploads, mailer          |
+| `apps/mobile`                | Expo (React Native) browse/detail shell wired to the shared API client              |
+| `apps/desktop`               | Tauri shell that embeds the built web app (`frontendDist: ../web/dist`)             |
+| `packages/shared-types`      | DTOs, enums, permissions                                                            |
+| `packages/shared-validation` | Zod schemas shared by API + forms                                                   |
+| `packages/shared-utils`      | Formatting, slugs, pagination helpers                                               |
+| `packages/business-logic`    | Status-transition rules, attribute validation, email templates                      |
+| `packages/api-client`        | Typed fetch client (access token + http-only refresh cookie, single-flight refresh) |
+| `packages/design-tokens`     | Brand colours/fonts                                                                 |
 
 ## Quick start
 
@@ -53,7 +53,7 @@ npm run db:push / db:seed / db:studio
 
 **Conversion innovations:** WhatsApp click-to-chat (`wa.me`) and `tel:` deep links with Rwandan number normalisation (`0788…` / `788…` / `+250…`), pre-filled “I'm interested in …” messages carrying the listing URL, native share sheet with clipboard fallback, view counting, favorites (server-synced for signed-in users).
 
-**Admin:** dashboard stats + inquiries-per-day and products-by-category charts + recent activity, full listing CRUD (dynamic attributes, image URLs or upload), publish/feature lifecycle, category management with attribute definitions, inquiry triage (reply by email, mark contacted/closed, retry failed mail), paid advertisement slots (approve/pause/reject), customer role/status management, site settings (company/contact/social/homepage), audit log.
+**Admin:** dashboard stats + inquiries-per-day and products-by-category charts + recent activity, full listing CRUD (dynamic attributes, image URLs or upload), publish/feature lifecycle, category management with attribute definitions, inquiry triage (reply by email, mark contacted/closed, retry failed mail), paid advertisement slots (approve/pause/reject), customer role/status management, Super Admin role-permission controls, site settings (company/contact/social/homepage), audit log.
 
 **API highlights:** `GET /products/:slug/related` ranks similar ACTIVE listings (same category, same district, nearest price band, views, featured boost). Auth uses short-lived access JWTs (15m) + rotating http-only refresh cookies (30d) with reuse revocation. Rate limits on auth/inquiry/upload/API. Helmet + strict CORS. Images via local `/uploads` or Cloudinary; mail via Resend/SMTP with graceful no-op in dev.
 

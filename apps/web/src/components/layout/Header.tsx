@@ -20,31 +20,36 @@ import { setLanguage } from '@/i18n';
 import { useAuthStore, selectIsStaff } from '@/stores/authStore';
 import { useUiStore, type Theme } from '@/stores/uiStore';
 import { useSettings } from '@/lib/hooks';
-import { settingValue } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+import { cn, settingValue, splitBrandName } from '@/lib/utils';
 
 function Logo() {
   const settings = useSettings();
   const logo = settingValue<string>(settings, 'company.logo', '');
   const name = settingValue<string>(settings, 'company.name', 'Quick Move Rwanda');
+  const { main, tag } = splitBrandName(name);
+  const customLogo = Boolean(logo) && !/quickmove-logo\.svg$/i.test(logo);
   return (
-    <Link to="/" className="flex items-center gap-2.5" aria-label={name}>
-      {logo ? (
-        <img src={logo} alt="" className="h-9 w-auto max-w-[160px] object-contain" />
+    <Link to="/" className="group flex shrink-0 items-center gap-2.5" aria-label={name}>
+      {customLogo ? (
+        <img src={logo} alt="" className="h-9 w-auto max-w-[170px] object-contain" />
       ) : (
-        <img
-          src="/quickmove-mark.svg"
-          alt=""
-          className="h-10 w-10 shrink-0 object-contain"
-        />
+        <>
+          <img
+            src="/quickmove-mark.svg"
+            alt=""
+            className="h-10 w-10 shrink-0 rounded-[23%] ring-1 ring-black/5 transition-transform duration-200 group-hover:-translate-y-px dark:ring-white/15"
+          />
+          <span className="hidden leading-none sm:block">
+            <span className="block font-display text-[17px] font-extrabold tracking-tight text-brand dark:text-white">
+              {main}
+            </span>
+            <span className="mt-1 block text-[10px] font-bold tracking-[0.3em] text-brand-orange">
+              {tag}
+            </span>
+          </span>
+        </>
       )}
-      <span className="hidden font-display text-base font-bold leading-tight text-brand dark:text-white sm:block">
-        {name}
-        <span className="block text-[11px] font-medium tracking-wide text-brand-orange">
-          RWANDA
-        </span>
-      </span>
     </Link>
   );
 }
@@ -130,6 +135,8 @@ export function Header() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
+  const settings = useSettings();
+  const name = settingValue<string>(settings, 'company.name', 'Quick Move Rwanda');
   const user = useAuthStore((s) => s.user);
   const isStaff = useAuthStore(selectIsStaff);
   const logout = useAuthStore((s) => s.logout);
@@ -147,8 +154,11 @@ export function Header() {
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     cn(
-      'rounded-md px-3 py-2 text-sm font-medium transition hover:bg-secondary',
-      isActive && 'text-brand dark:text-white bg-secondary/70',
+      'relative rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary/70 hover:text-foreground',
+      isActive &&
+        'text-brand hover:bg-secondary hover:text-brand dark:text-white dark:hover:text-white',
+      isActive &&
+        'after:absolute after:inset-x-3 after:-bottom-[15px] after:h-[3px] after:rounded-full after:bg-brand-orange after:content-[""]',
     );
 
   return (
@@ -171,24 +181,25 @@ export function Header() {
 
         <form
           onSubmit={submitSearch}
-          className="mx-auto hidden w-full max-w-md md:block"
+          className="mx-auto hidden w-full min-w-0 max-w-md md:block"
           role="search"
         >
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t('home.searchPlaceholder', {
                 defaultValue: 'Search houses, cars, land…',
               })}
-              className="h-10 w-full rounded-full border bg-background pl-9 pr-4 text-sm outline-none transition focus:ring-2 focus:ring-ring"
+              className="h-10 w-full rounded-full border border-border bg-secondary/50 pl-10 pr-4 text-sm outline-none transition placeholder:text-muted-foreground focus:border-brand-orange/40 focus:bg-background focus:ring-2 focus:ring-brand-orange/25"
               aria-label={t('common.search')}
             />
           </div>
         </form>
 
         <div className="ml-auto flex items-center gap-1.5">
+          <span aria-hidden="true" className="hidden h-6 w-px bg-border lg:block" />
           <span className="hidden sm:inline-flex">
             <LanguageToggle />
           </span>
@@ -275,7 +286,7 @@ export function Header() {
                   {t('nav.login')}
                 </Link>
               </Button>
-              <Button asChild variant="accent" size="sm">
+              <Button asChild variant="accent" size="sm" className="rounded-full px-4">
                 <Link to="/register">{t('nav.register')}</Link>
               </Button>
             </div>
@@ -304,86 +315,103 @@ export function Header() {
             onClick={() => setMobileNav(false)}
           />
           <div className="relative max-h-full overflow-y-auto border-t bg-background shadow-xl">
-            <div className="page-container space-y-1 py-4">
-              <form onSubmit={submitSearch} className="pb-2 md:hidden" role="search">
+            <div className="page-container py-4">
+              <form onSubmit={submitSearch} className="pb-3 md:hidden" role="search">
                 <div className="relative">
-                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <input
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder={t('home.searchPlaceholder', {
                       defaultValue: 'Search houses, cars, land…',
                     })}
-                    className="h-10 w-full rounded-full border bg-background pl-9 pr-4 text-sm outline-none focus:ring-2 focus:ring-ring"
+                    className="h-11 w-full rounded-full border border-border bg-secondary/50 pl-10 pr-4 text-sm outline-none focus:border-brand-orange/40 focus:bg-background focus:ring-2 focus:ring-brand-orange/25"
                     aria-label={t('common.search')}
                   />
                 </div>
               </form>
-              <div className="flex items-center justify-between border-b pb-3 sm:hidden">
-                <LanguageToggle />
-                <span className="text-xs text-muted-foreground">Quick Move Rwanda</span>
-              </div>
-              {NAV.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.end}
-                  className={({ isActive }) =>
-                    cn(
-                      'block rounded-md px-3 py-2.5 text-sm font-medium hover:bg-secondary',
-                      isActive && 'bg-secondary',
-                    )
-                  }
-                  onClick={() => setMobileNav(false)}
-                >
-                  {t(item.key)}
-                </NavLink>
-              ))}
-              {user && (
-                <>
+
+              <nav className="space-y-1" aria-label="Mobile">
+                {NAV.map((item) => (
                   <NavLink
-                    to="/favorites"
-                    className="block rounded-md px-3 py-2.5 text-sm font-medium hover:bg-secondary"
+                    key={item.to}
+                    to={item.to}
+                    end={item.end}
+                    className={({ isActive }) =>
+                      cn(
+                        'block rounded-lg border-l-[3px] px-3.5 py-3 text-[15px] font-medium transition-colors',
+                        isActive
+                          ? 'border-brand-orange bg-secondary text-brand dark:bg-white/10 dark:text-white'
+                          : 'border-transparent text-muted-foreground hover:bg-secondary hover:text-foreground',
+                      )
+                    }
                     onClick={() => setMobileNav(false)}
                   >
-                    {t('nav.favorites')}
+                    {t(item.key)}
                   </NavLink>
-                  {isStaff && (
+                ))}
+                {user && (
+                  <>
                     <NavLink
-                      to="/admin"
-                      className="block rounded-md px-3 py-2.5 text-sm font-medium hover:bg-secondary"
+                      to="/favorites"
+                      className={({ isActive }) =>
+                        cn(
+                          'block rounded-lg border-l-[3px] px-3.5 py-3 text-[15px] font-medium transition-colors',
+                          isActive
+                            ? 'border-brand-orange bg-secondary text-brand dark:bg-white/10 dark:text-white'
+                            : 'border-transparent text-muted-foreground hover:bg-secondary hover:text-foreground',
+                        )
+                      }
                       onClick={() => setMobileNav(false)}
                     >
-                      {t('nav.dashboard')}
+                      {t('nav.favorites')}
                     </NavLink>
-                  )}
-                  <button
-                    type="button"
-                    className="block w-full rounded-md px-3 py-2.5 text-left text-sm font-medium text-destructive hover:bg-destructive/10"
-                    onClick={async () => {
-                      setMobileNav(false);
-                      await logout();
-                      navigate('/');
-                    }}
-                  >
-                    {t('common.signOut')}
-                  </button>
-                </>
-              )}
-              {!user && (
-                <div className="flex gap-2 pt-2">
-                  <Button asChild variant="outline" className="flex-1">
-                    <Link to="/login" onClick={() => setMobileNav(false)}>
-                      {t('nav.login')}
-                    </Link>
-                  </Button>
-                  <Button asChild variant="accent" className="flex-1">
-                    <Link to="/register" onClick={() => setMobileNav(false)}>
-                      {t('nav.register')}
-                    </Link>
-                  </Button>
+                    {isStaff && (
+                      <NavLink
+                        to="/admin"
+                        className="block rounded-lg border-l-[3px] border-transparent px-3.5 py-3 text-[15px] font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                        onClick={() => setMobileNav(false)}
+                      >
+                        {t('nav.dashboard')}
+                      </NavLink>
+                    )}
+                    <button
+                      type="button"
+                      className="block w-full rounded-lg border-l-[3px] border-transparent px-3.5 py-3 text-left text-[15px] font-medium text-destructive transition-colors hover:bg-destructive/10"
+                      onClick={async () => {
+                        setMobileNav(false);
+                        await logout();
+                        navigate('/');
+                      }}
+                    >
+                      {t('common.signOut')}
+                    </button>
+                  </>
+                )}
+              </nav>
+
+              <div className="mt-4 border-t pt-4">
+                {!user && (
+                  <div className="flex gap-2">
+                    <Button asChild variant="outline" className="flex-1">
+                      <Link to="/login" onClick={() => setMobileNav(false)}>
+                        {t('nav.login')}
+                      </Link>
+                    </Button>
+                    <Button asChild variant="accent" className="flex-1 rounded-full">
+                      <Link to="/register" onClick={() => setMobileNav(false)}>
+                        {t('nav.register')}
+                      </Link>
+                    </Button>
+                  </div>
+                )}
+                <div className="mt-4 flex items-center justify-between gap-3 sm:hidden">
+                  <LanguageToggle />
+                  <span className="truncate text-xs font-medium text-muted-foreground">
+                    {name}
+                  </span>
                 </div>
-              )}
+              </div>
             </div>
           </div>
         </div>

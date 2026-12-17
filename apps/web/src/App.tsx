@@ -22,6 +22,7 @@ import {
   AdminAdsPage,
   AdminSettingsPage,
   AdminAuditPage,
+  AdminRolesPage,
 } from '@/pages/AdminPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 
@@ -68,6 +69,7 @@ function AppShell() {
           <Route path="inquiries" element={<AdminInquiriesPage />} />
           <Route path="advertisements" element={<AdminAdsPage />} />
           <Route path="settings" element={<AdminSettingsPage />} />
+          <Route path="roles" element={<AdminRolesPage />} />
           <Route path="audit-logs" element={<AdminAuditPage />} />
         </Route>
 

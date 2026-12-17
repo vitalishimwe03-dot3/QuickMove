@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Facebook, Instagram, Linkedin, Twitter, Mail, Phone, MapPin, Clock } from 'lucide-react';
 import { useSettings } from '@/lib/hooks';
-import { settingValue } from '@/lib/utils';
+import { settingValue, splitBrandName } from '@/lib/utils';
 import { telHref, whatsappHref } from '@/lib/contact';
 import { MessageCircle } from 'lucide-react';
 
@@ -11,6 +11,7 @@ export function Footer() {
   const settings = useSettings();
 
   const name = settingValue<string>(settings, 'company.name', 'Quick Move Rwanda');
+  const { main, tag } = splitBrandName(name);
   const description = settingValue<string>(
     settings,
     'company.description',
@@ -35,7 +36,12 @@ export function Footer() {
         <div>
           <div className="flex items-center gap-2.5">
             <img src="/quickmove-mark.svg" alt="" className="h-10 w-10" />
-            <p className="font-display text-lg font-bold">{name}</p>
+            <span className="leading-none">
+              <span className="block font-display text-lg font-bold">{main}</span>
+              <span className="mt-1 block text-[10px] font-bold tracking-[0.3em] text-brand-orange">
+                {tag}
+              </span>
+            </span>
           </div>
           <p className="mt-3 text-sm leading-relaxed text-white/70">{description}</p>
           {socials.length > 0 && (

@@ -253,6 +253,8 @@
     "general": "General",
     "saved": "Settings saved",
     "noAccess": "You don't have access to this area",
+    "rolePermissions": "Role permissions",
+    "rolePermissionsHint": "Control which operations staff roles can access.",
     "noAccessHint": "Ask an administrator for the required permission.",
     "role": "Role",
     "accountStatus": "Account status",

@@ -49,6 +49,77 @@ function normalizePhone(raw: string | null | undefined): string {
   return digits;
 }
 
+function LogoMark({ size = 34 }: { size?: number }) {
+  const s = size / 96;
+  return (
+    <View
+      accessible
+      accessibilityLabel="Quick Move Rwanda"
+      style={{
+        width: size,
+        height: size,
+        borderRadius: size * 0.23,
+        backgroundColor: '#0d1f40',
+        overflow: 'hidden',
+      }}
+    >
+      <View
+        style={{
+          position: 'absolute',
+          top: 14 * s,
+          left: 17 * s,
+          width: 0,
+          height: 0,
+          borderLeftWidth: 31 * s,
+          borderRightWidth: 31 * s,
+          borderBottomWidth: 27 * s,
+          borderLeftColor: 'transparent',
+          borderRightColor: 'transparent',
+          borderBottomColor: '#ffffff',
+        }}
+      />
+      <View
+        style={{
+          position: 'absolute',
+          top: 41 * s,
+          left: 17 * s,
+          width: 62 * s,
+          height: 15 * s,
+          backgroundColor: '#ffffff',
+          borderBottomLeftRadius: 3,
+          borderBottomRightRadius: 3,
+        }}
+      />
+      <View
+        style={{
+          position: 'absolute',
+          top: 69 * s,
+          left: 24 * s,
+          width: 34 * s,
+          height: 10 * s,
+          backgroundColor: '#f96818',
+          borderRadius: 2,
+        }}
+      />
+      <View
+        style={{
+          position: 'absolute',
+          top: 62 * s,
+          left: 58 * s,
+          width: 0,
+          height: 0,
+          borderTopWidth: 12 * s,
+          borderBottomWidth: 12 * s,
+          borderLeftWidth: 16 * s,
+          borderTopColor: 'transparent',
+          borderBottomColor: 'transparent',
+          borderLeftColor: '#f96818',
+        }}
+      />
+    </View>
+  );
+}
+
 function ListingCard({ product, onPress }: { product: Product; onPress: (p: Product) => void }) {
   return (
     <Pressable style={styles.card} onPress={() => onPress(product)} accessibilityRole="button">
@@ -133,11 +204,18 @@ function HomeScreen() {
   return (
     <SafeAreaView style={styles.screen}>
       <View style={styles.header}>
-        <Text style={styles.logo}>Quick Move Rwanda</Text>
+        <View style={styles.brandRow}>
+          <LogoMark size={34} />
+          <View style={styles.brandText}>
+            <Text style={styles.brandName}>Quick Move</Text>
+            <Text style={styles.brandTag}>RWANDA</Text>
+          </View>
+        </View>
         <TextInput
           value={search}
           onChangeText={setSearch}
           placeholder="Search houses, cars, land…"
+          placeholderTextColor="#94a3b8"
           style={styles.search}
           returnKeyType="search"
           accessibilityLabel="Search listings"
@@ -180,7 +258,7 @@ export default function App() {
   }, []);
   return (
     <QueryClientProvider client={queryClient}>
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
       <HomeScreen />
     </QueryClientProvider>
   );
@@ -188,8 +266,18 @@ export default function App() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#f8fafc' },
-  header: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 12, backgroundColor: '#0d1f40' },
-  logo: { color: '#fff', fontSize: 20, fontWeight: '700' },
+  header: {
+    paddingHorizontal: 16,
+    paddingTop: 14,
+    paddingBottom: 12,
+    backgroundColor: '#0d1f40',
+    borderBottomWidth: 2,
+    borderBottomColor: '#f96818',
+  },
+  brandRow: { flexDirection: 'row', alignItems: 'center' },
+  brandText: { marginLeft: 10 },
+  brandName: { color: '#fff', fontSize: 18, fontWeight: '800', letterSpacing: -0.3 },
+  brandTag: { color: '#f96818', fontSize: 9, fontWeight: '800', letterSpacing: 3, marginTop: 2 },
   search: {
     marginTop: 12,
     backgroundColor: '#fff',
@@ -197,6 +285,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 10,
     fontSize: 15,
+    color: '#0f172a',
   },
   list: { padding: 16, gap: 16 },
   card: {

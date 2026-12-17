@@ -34,3 +34,10 @@ export function absoluteUrl(path: string): string {
 export function classNames(...values: Array<string | false | null | undefined>): string {
   return values.filter(Boolean).join(' ');
 }
+
+/** Split a company name into the main wordmark and the fixed RWANDA tagline. */
+export function splitBrandName(name: string): { main: string; tag: string } {
+  const trimmed = name.trim();
+  const main = trimmed.replace(/\s*rwanda\s*$/i, '').trim();
+  return { main: main || trimmed, tag: 'RWANDA' };
+}
