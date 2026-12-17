@@ -1,10 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 322 96" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 120" role="img" aria-labelledby="title desc">
   <title id="title">Quick Move Rwanda logo</title>
-  <desc id="desc">A navy house above an orange forward arrow, with the Quick Move Rwanda name</desc>
-  <rect width="96" height="96" rx="22" fill="#0D1F40"/>
-  <path d="M48 14 79 41v11a4 4 0 0 1-4 4H21a4 4 0 0 1-4-4V41Z" fill="#FFFFFF"/>
-  <path d="M48 14 79 41v11a4 4 0 0 1-4 4H48Z" fill="#E7EEF9"/>
-  <path d="M24 69h34v-7l16 12-16 12v-7H24z" fill="#F96818"/>
-  <text x="116" y="45" fill="#0D1F40" font-family="Sora, 'Segoe UI', Inter, Arial, sans-serif" font-size="30" font-weight="800" letter-spacing="-0.5">Quick Move</text>
-  <text x="118" y="70" fill="#F96818" font-family="'Segoe UI', Inter, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="6.5">RWANDA</text>
+  <desc id="desc">A navy house-mark plus an orange motion swoosh, with the Quick Move Rwanda name in navy and orange</desc>
+  <!-- mark: rounded navy field -->
+  <rect x="20" y="12" width="96" height="96" rx="22" fill="#0D1F40"/>
+  <!-- white house + forward arrow -->
+  <path d="M41 53a4 4 0 0 1 4-4h30a4 4 0 0 1 4 4v15a4 4 0 0 1-4 4H45a4 4 0 0 1-4-4z" fill="#FFFFFF"/>
+  <path d="M75 49l12 12-12 12v-16H63v16z" fill="#F96818"/>
+  <!-- wordmark -->
+  <text x="140" y="62" fill="#0D1F40" font-family="Sora, 'Segoe UI', Inter, Arial, sans-serif" font-size="38" font-weight="800" letter-spacing="-0.5">Quick Move</text>
+  <text x="142" y="96" fill="#F96818" font-family="'Segoe UI', Inter, Arial, sans-serif" font-size="16" font-weight="700" letter-spacing="7">RWANDA</text>
 </svg>
