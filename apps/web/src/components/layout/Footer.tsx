@@ -1,10 +1,24 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Facebook, Instagram, Linkedin, Twitter, Mail, Phone, MapPin, Clock } from 'lucide-react';
+import {
+  Facebook,
+  Instagram,
+  Linkedin,
+  Twitter,
+  Mail,
+  Phone,
+  MapPin,
+  Clock,
+  MessageCircle,
+} from 'lucide-react';
 import { useSettings } from '@/lib/hooks';
 import { settingValue } from '@/lib/utils';
-import { telHref, whatsappHref } from '@/lib/contact';
-import { MessageCircle } from 'lucide-react';
+import {
+  COMPANY_CONTACT_EMAIL,
+  COMPANY_CONTACT_PHONE,
+  telHref,
+  whatsappHref,
+} from '@/lib/contact';
 
 export function Footer() {
   const { t } = useTranslation();
@@ -16,9 +30,9 @@ export function Footer() {
     'company.description',
     t('footer.aboutText', { defaultValue: 'Quick Move Rwanda connects customers with property owners, sellers and advertisers across Rwanda.' }),
   );
-  const email = settingValue<string>(settings, 'contact.email', '');
-  const phone = settingValue<string>(settings, 'contact.phone', '');
-  const whatsapp = settingValue<string>(settings, 'contact.whatsapp', '');
+  const email = COMPANY_CONTACT_EMAIL;
+  const phone = COMPANY_CONTACT_PHONE;
+  const whatsapp = COMPANY_CONTACT_PHONE;
   const address = settingValue<string>(settings, 'contact.address', '');
   const hours = settingValue<string>(settings, 'contact.hours', '');
 
@@ -114,8 +128,13 @@ export function Footer() {
             )}
             {whatsapp && whatsappHref(whatsapp) && (
               <li className="flex gap-2">
-                <MessageCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                <a className="hover:text-white" href={whatsappHref(whatsapp)} target="_blank" rel="noopener noreferrer">
+                <a
+                  className="inline-flex items-center gap-2 font-medium transition-colors hover:text-[#25D366]"
+                  href={whatsappHref(whatsapp)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <MessageCircle className="h-4 w-4 text-[#25D366]" />
                   WhatsApp — {whatsapp}
                 </a>
               </li>

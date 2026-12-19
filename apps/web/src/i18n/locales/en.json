@@ -175,7 +175,19 @@
     "welcomeBack": "Welcome back",
     "createYourAccount": "Create your account",
     "invalidCredentials": "Incorrect email or password",
-    "checking": "Checking your session…"
+    "checking": "Checking your session…",
+    "forgotPasswordTitle": "Forgot password?",
+    "forgotPasswordDescription": "Enter your email and we'll send you a link to reset your password.",
+    "sendResetLink": "Send reset link",
+    "forgotPasswordSent": "Reset instructions sent",
+    "resetPasswordTitle": "Reset your password",
+    "resetPasswordDescription": "Choose a new password for your account.",
+    "resetPassword": "Reset password",
+    "passwordResetSuccess": "Your password has been reset.",
+    "invalidResetToken": "Invalid or missing reset link. Please request a new one.",
+    "rememberPassword": "Remember your password?",
+    "backToLogin": "Back to",
+    "signIn": "Sign in"
   },
   "favorites": {
     "title": "Saved listings",

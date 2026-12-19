@@ -12,6 +12,8 @@ import { BrowsePage } from '@/pages/BrowsePage';
 import { CategoriesPage } from '@/pages/CategoriesPage';
 import { ProductDetailPage } from '@/pages/ProductDetailPage';
 import { LoginPage, RegisterPage } from '@/pages/AuthPages';
+import { ForgotPasswordPage } from '@/pages/ForgotPasswordPage';
+import { ResetPasswordPage } from '@/pages/ResetPasswordPage';
 import { FavoritesPage, NotificationsPage, ContactPage } from '@/pages/AccountPages';
 import { AdminLayout, AdminDashboardPage } from '@/pages/AdminShell';
 import {
@@ -56,6 +58,8 @@ function AppShell() {
           <Route path="product/:slug" element={<ProductDetailPage />} />
           <Route path="login" element={<LoginPage />} />
           <Route path="register" element={<RegisterPage />} />
+          <Route path="forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="reset-password" element={<ResetPasswordPage />} />
           <Route path="favorites" element={<FavoritesPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
           <Route path="contact" element={<ContactPage />} />

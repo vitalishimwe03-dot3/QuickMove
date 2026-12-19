@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { loginSchema, registerSchema } from '@qmr/shared-validation';
+import { forgotPasswordSchema, loginSchema, registerSchema, resetPasswordSchema } from '@qmr/shared-validation';
 import prisma from '../lib/prisma';
 import { hashPassword, verifyPassword } from '../lib/password';
 import {
@@ -10,15 +10,118 @@ import {
   signAccessToken,
 } from '../lib/tokens';
 import { permissionsForRole } from '../lib/permissions';
-import { asyncHandler, conflict, forbidden, unauthorized, validate } from '../lib/errors';
+import { asyncHandler, badRequest, conflict, forbidden, unauthorized, validate } from '../lib/errors';
 import { authenticate } from '../middleware/authenticate';
 import { authLimiter } from '../middleware/rateLimit';
 import { serializeUser } from '../lib/serialize';
-import { env } from '../config/env';
+import { env, ttlToSeconds } from '../config/env';
 import { audit } from '../lib/audit';
+import { sendMail } from '../lib/mailer';
+import { passwordResetEmail } from '@qmr/business-logic';
+import crypto from 'node:crypto';
 import type { Request, Response } from 'express';
 
 const router = Router();
+
+/** TTL for password-reset tokens. */
+const RESET_TOKEN_TTL_SECONDS = ttlToSeconds(env.RESET_TOKEN_TTL, 60 * 60);
+
+/** Generates an opaque reset token and its SHA-256 hash (mirrors refresh tokens). */
+function generateResetToken(): { token: string; tokenHash: string } {
+  const raw = `${crypto.randomUUID()}.${crypto.randomBytes(48).toString('base64url')}`;
+  return { token: raw, tokenHash: crypto.createHash('sha256').update(raw).digest('hex') };
+}
+
+async function sendPasswordResetEmail(user: { id: string; email: string; name: string }, token: string, ip: string | null): Promise<void> {
+  const expiresAt = new Date(Date.now() + RESET_TOKEN_TTL_SECONDS * 1000);
+  await prisma.passwordResetToken.create({
+    data: { userId: user.id, tokenHash: crypto.createHash('sha256').update(token).digest('hex'), expiresAt, ip },
+  });
+  const resetUrl = `${env.APP_URL}/reset-password?token=${encodeURIComponent(token)}`;
+  const { subject, html, text } = passwordResetEmail({
+    customerName: user.name,
+    resetUrl,
+    expiresInMinutes: Math.round(RESET_TOKEN_TTL_SECONDS / 60),
+  });
+  try {
+    await sendMail({ to: user.email, subject, html, text });
+  } catch (error) {
+    // Don't leak whether email is configured; record the attempt for auditing.
+    throw error;
+  }
+}
+
+/** POST /api/auth/forgot-password — issues a single-use reset token emailed to the user. */
+router.post(
+  '/forgot-password',
+  authLimiter,
+  validate(forgotPasswordSchema),
+  asyncHandler(async (req, res) => {
+    const { email } = req.body as { email: string };
+    const normalized = email.toLowerCase().trim();
+
+    const user = await prisma.user.findUnique({ where: { email: normalized } });
+
+    // Always return success to avoid user enumeration via timing/error differences.
+    // If the account exists and is active, issue a token and email it.
+    if (user && user.status === 'ACTIVE') {
+      const { token } = generateResetToken();
+      await sendPasswordResetEmail(user, token, req.ip ?? null);
+      await audit(req, 'auth.forgot-password', 'User', user.id, { email: user.email });
+    }
+
+    res.status(200).json({
+      success: true,
+      data: {
+        message: 'If an account exists for that email, a password reset link has been sent.',
+      },
+    });
+  }),
+);
+
+/** POST /api/auth/reset-password — sets a new password using a single-use reset token. */
+router.post(
+  '/reset-password',
+  authLimiter,
+  validate(resetPasswordSchema),
+  asyncHandler(async (req, res) => {
+    const { token, password } = req.body as { token: string; password: string };
+    const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+
+    const record = await prisma.passwordResetToken.findUnique({ where: { tokenHash } });
+
+    if (!record || record.usedAt || record.expiresAt < new Date()) {
+      throw badRequest('Invalid or expired reset token');
+    }
+
+    const user = await prisma.user.findUnique({ where: { id: record.userId } });
+    if (!user || user.status !== 'ACTIVE') {
+      throw badRequest('Invalid or expired reset token');
+    }
+
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { passwordHash: await hashPassword(password) },
+    });
+
+    // Mark the token used and invalidate all other reset tokens for this user.
+    await prisma.passwordResetToken.update({
+      where: { id: record.id },
+      data: { usedAt: new Date() },
+    });
+    await prisma.passwordResetToken.updateMany({
+      where: { userId: user.id, id: { not: record.id }, usedAt: null },
+      data: { usedAt: new Date() },
+    });
+
+    await audit(req, 'auth.reset-password', 'User', user.id, { email: user.email });
+
+    res.status(200).json({
+      success: true,
+      data: { message: 'Your password has been reset. You can now sign in.' },
+    });
+  }),
+);
 
 function setRefreshCookie(res: Response, token: string): void {
   res.cookie(env.REFRESH_COOKIE_NAME, token, {

@@ -264,3 +264,32 @@ export function inquiryReplyEmail(
     </div>`.trim();
   return { subject, html, text };
 }
+
+/** Password reset email template (pure function). */
+export interface PasswordResetEmailContext {
+  customerName: string;
+  resetUrl: string;
+  expiresInMinutes: number;
+}
+
+export function passwordResetEmail(ctx: PasswordResetEmailContext): { subject: string; html: string; text: string } {
+  const subject = `Reset your Quick Move Rwanda password`;
+  const text = `Hello ${ctx.customerName},\n\nYou requested a password reset for your Quick Move Rwanda account.\n\nClick the link below to set a new password:\n${ctx.resetUrl}\n\nThis link expires in ${ctx.expiresInMinutes} minutes. If you didn't request this reset, you can safely ignore this email.\n\n— Quick Move Rwanda team`;
+  const html = `
+    <div style="font-family:Inter,Arial,sans-serif;max-width:560px;margin:0 auto;color:#0f172a">
+      <div style="background:#0d1f40;padding:16px 20px;border-radius:12px 12px 0 0">
+        <h1 style="color:#fff;font-size:18px;margin:0">Quick Move Rwanda</h1>
+        <p style="color:#fdb074;margin:4px 0 0;font-size:13px">Password reset</p>
+      </div>
+      <div style="border:1px solid #e2e8f0;border-top:none;padding:24px;border-radius:0 0 12px 12px">
+        <p>Hello ${ctx.customerName},</p>
+        <p>You requested a password reset for your Quick Move Rwanda account.</p>
+        <p style="margin:20px 0">
+          <a href="${ctx.resetUrl}" style="background:#0d1f40;color:#fff;padding:12px 24px;border-radius:6px;text-decoration:none;font-weight:600">Reset your password</a>
+        </p>
+        <p style="font-size:13px;color:#64748b">This link expires in ${ctx.expiresInMinutes} minutes. If you didn't request this reset, you can safely ignore this email.</p>
+        <p style="color:#64748b;font-size:13px">— Quick Move Rwanda team</p>
+      </div>
+    </div>`.trim();
+  return { subject, html, text };
+}

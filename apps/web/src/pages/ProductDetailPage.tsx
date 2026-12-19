@@ -188,7 +188,9 @@ export function ProductDetailPage() {
   const canonical = absoluteUrl(`/product/${product.slug || product.id}`);
   const whatsappNumber = product.contactPhone || settingValue<string>(settings, 'contact.whatsapp', '');
   const whatsappLink = whatsappHref(whatsappNumber, listingWhatsappMessage(product.title, canonical));
-  const phoneLink = telHref(product.contactPhone);
+  const phoneLink = telHref(
+    product.contactPhone || settingValue<string>(settings, 'contact.phone', ''),
+  );
 
   async function share() {
     const shareData = { title: product!.title, text: product!.title, url: canonical };

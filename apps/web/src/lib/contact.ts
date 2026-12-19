@@ -6,6 +6,9 @@
  * `tel:` and `https://wa.me/…` links work from any input format.
  */
 
+export const COMPANY_CONTACT_EMAIL = 'quickmoveinhomesrwanda@gmail.com';
+export const COMPANY_CONTACT_PHONE = '0787808573';
+
 /** Strip everything except digits and a leading +. */
 export function normalizePhone(raw: string | null | undefined): string {
   if (!raw) return '';

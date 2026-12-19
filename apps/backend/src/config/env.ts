@@ -21,6 +21,11 @@ const envSchema = z.object({
   JWT_REFRESH_TTL: z.string().default('30d'),
   REFRESH_COOKIE_NAME: z.string().default('qmr_refresh'),
 
+  /** Base URL of the public web app (used for password-reset links). */
+  APP_URL: z.string().default('http://localhost:5173'),
+  /** TTL for password-reset tokens (e.g. "60m"). */
+  RESET_TOKEN_TTL: z.string().default('60m'),
+
   SMTP_HOST: z.string().optional().default(''),
   SMTP_PORT: z.coerce.number().int().default(587),
   SMTP_USER: z.string().optional().default(''),

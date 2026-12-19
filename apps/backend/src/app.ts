@@ -67,7 +67,10 @@ export function createApp(): express.Express {
           callback(null, true);
           return;
         }
-        callback(new Error(`Origin ${origin} is not allowed by CORS`));
+        // Reject disallowed origins without throwing — a thrown Error here would
+        // reach the generic error handler and surface a misleading 500
+        // ("Something went wrong on our side") instead of a proper CORS response.
+        callback(null, false);
       },
       credentials: true,
       methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],

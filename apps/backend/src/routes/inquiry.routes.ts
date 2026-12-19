@@ -5,7 +5,7 @@ import { asyncHandler, notFound, validate } from '../lib/errors';
 import { inquiryLimiter } from '../middleware/rateLimit';
 import { optionalAuthenticate } from '../middleware/authenticate';
 import { serializeInquiry } from '../lib/serialize';
-import { sendInquiryNotification, isMailConfigured } from '../lib/mailer';
+import { sendInquiryNotification } from '../lib/mailer';
 import { env } from '../config/env';
 import { logger } from '../lib/logger';
 
@@ -43,31 +43,24 @@ router.post(
 
     // Notify administrators (dashboard entry is created either way).
     let emailError: string | null = null;
-    if (isMailConfigured()) {
-      try {
-        await sendInquiryNotification({
-          inquiryId: inquiry.id,
-          customerName: inquiry.name,
-          customerEmail: inquiry.email,
-          customerPhone: inquiry.phone,
-          message: inquiry.message,
-          productTitle: product?.title ?? null,
-          productPrice: product ? Number(product.price) : null,
-          productUrl: product ? `${env.CORS_ORIGIN}/product/${product.slug}` : null,
-        });
-        await prisma.inquiry.update({ where: { id: inquiry.id }, data: { emailSent: true } });
-      } catch (error) {
-        emailError = error instanceof Error ? error.message : 'Email delivery failed';
-        await prisma.inquiry
-          .update({ where: { id: inquiry.id }, data: { emailError } })
-          .catch(() => undefined);
-        logger.warn('inquiry email failed', { inquiryId: inquiry.id, emailError });
-      }
-    } else {
-      emailError = 'Email not configured';
+    try {
+      await sendInquiryNotification({
+        inquiryId: inquiry.id,
+        customerName: inquiry.name,
+        customerEmail: inquiry.email,
+        customerPhone: inquiry.phone,
+        message: inquiry.message,
+        productTitle: product?.title ?? null,
+        productPrice: product ? Number(product.price) : null,
+        productUrl: product ? `${env.CORS_ORIGIN}/product/${product.slug}` : null,
+      });
+      await prisma.inquiry.update({ where: { id: inquiry.id }, data: { emailSent: true } });
+    } catch (error) {
+      emailError = error instanceof Error ? error.message : 'Email delivery failed';
       await prisma.inquiry
         .update({ where: { id: inquiry.id }, data: { emailError } })
         .catch(() => undefined);
+      logger.warn('inquiry email failed', { inquiryId: inquiry.id, emailError });
     }
 
     await prisma.appNotification.create({

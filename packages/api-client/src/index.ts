@@ -253,6 +253,10 @@ export const authApi = {
   me: () => api.request<User>('/auth/me'),
   logout: () => api.logout(),
   refresh: () => api.refresh(),
+  forgotPassword: (input: { email: string }) =>
+    api.request<{ message: string }>('/auth/forgot-password', { method: 'POST', body: input, auth: false }),
+  resetPassword: (input: { token: string; password: string }) =>
+    api.request<{ message: string }>('/auth/reset-password', { method: 'POST', body: input, auth: false }),
 };
 
 export const productApi = {

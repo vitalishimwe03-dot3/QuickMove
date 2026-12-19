@@ -175,7 +175,19 @@
     "welcomeBack": "Urakomeza neza",
     "createYourAccount": "Kora konti yawe",
     "invalidCredentials": "Imeyili cyangwa ijambobanga si yo",
-    "checking": "Turagera neza icyubahiro cyawe…"
+    "checking": "Turagera neza icyubahiro cyawe…",
+    "forgotPasswordTitle": "Nafatujye ijambobanga?",
+    "forgotPasswordDescription": "Ingera imeyili yawe, nzabakurikira injira yuko uzagira ijambobanga nshya.",
+    "sendResetLink": "Tuma injira y'akamanzi",
+    "forgotPasswordSent": "Impamvu z'ibigerageza zijizwe",
+    "resetPasswordTitle": "Gira ijambobanga nshya",
+    "resetPasswordDescription": "Gichetere ijambobanga nshya kuri konti yawe.",
+    "resetPassword": "Gira ijambobanga nshya",
+    "passwordResetSuccess": "Ijambobanga ryawe ryategujewe.",
+    "invalidResetToken": "Injira yifite ubu cyangwa ntishobora kuba neza. Ogerageza mo.",
+    "rememberPassword": "Umenyereye ijambobanga ryawe?",
+    "backToLogin": "Subira kuri",
+    "signIn": "Injira"
   },
   "favorites": {
     "title": "Ibyiciro ubikunze",

@@ -81,15 +81,43 @@ export interface InquiryNotificationContext {
   productUrl?: string | null;
 }
 
+const FORMSPREE_INQUIRY_ENDPOINT = 'https://formspree.io/f/meakljke';
+
 /** Notify the administrator about a new inquiry. Never contains secrets. */
 export async function sendInquiryNotification(ctx: InquiryNotificationContext): Promise<void> {
-  const recipients = [env.ADMIN_NOTIFICATION_EMAIL, 'admin@quickmoverwanda.rw'].filter(
-    (value, index, list) => value && list.indexOf(value) === index,
-  ) as string[];
+  const { subject } = inquiryNotificationEmail(ctx);
+  const message = [
+    ctx.message?.trim(),
+    ctx.productTitle ? `Listing: ${ctx.productTitle}` : '',
+    ctx.productPrice != null ? `Price: ${ctx.productPrice}` : '',
+    ctx.productUrl ? `Listing URL: ${ctx.productUrl}` : '',
+  ]
+    .filter(Boolean)
+    .join('\n\n');
 
-  const { subject, html, text } = inquiryNotificationEmail(ctx);
   try {
-    await sendMail({ to: recipients, subject, html, text });
+    const response = await fetch(FORMSPREE_INQUIRY_ENDPOINT, {
+      method: 'POST',
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        _subject: subject,
+        _replyto: ctx.customerEmail,
+        inquiry_id: ctx.inquiryId,
+        name: ctx.customerName,
+        email: ctx.customerEmail,
+        phone: ctx.customerPhone,
+        product: ctx.productTitle ?? '',
+        message: message || 'No message provided.',
+      }),
+    });
+
+    if (!response.ok) {
+      const detail = await response.text();
+      throw new Error(`Formspree API error ${response.status}: ${detail.slice(0, 300)}`);
+    }
   } catch (error) {
     logger.warn('Inquiry notification email failed', {
       inquiryId: ctx.inquiryId,

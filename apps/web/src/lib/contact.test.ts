@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { listingWhatsappMessage, normalizePhone, telHref, whatsappHref } from '@/lib/contact';
+import {
+  COMPANY_CONTACT_PHONE,
+  listingWhatsappMessage,
+  normalizePhone,
+  telHref,
+  whatsappHref,
+} from '@/lib/contact';
 
 describe('normalizePhone', () => {
   it('keeps an already-international number', () => {
@@ -32,6 +38,7 @@ describe('telHref / whatsappHref', () => {
       'https://wa.me/250788123456?text=Hello%20there!',
     );
     expect(whatsappHref('0788123456')).toBe('https://wa.me/250788123456');
+    expect(whatsappHref(COMPANY_CONTACT_PHONE)).toBe('https://wa.me/250787808573');
     expect(whatsappHref('')).toBeUndefined();
   });
 

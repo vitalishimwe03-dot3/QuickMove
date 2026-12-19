@@ -141,14 +141,6 @@ router.post(
       include: { product: true },
     });
     if (!existing) throw notFound('Inquiry not found');
-    if (!isMailConfigured()) {
-      res.status(400).json({
-        success: false,
-        message: 'Email delivery is not configured. Add RESEND_API_KEY or SMTP settings in .env.',
-        code: 'MAIL_NOT_CONFIGURED',
-      });
-      return;
-    }
 
     let emailError: string | null = null;
     try {

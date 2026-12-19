@@ -11,7 +11,12 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useSettings } from '@/lib/hooks';
 import { settingValue } from '@/lib/utils';
-import { telHref, whatsappHref } from '@/lib/contact';
+import {
+  COMPANY_CONTACT_EMAIL,
+  COMPANY_CONTACT_PHONE,
+  telHref,
+  whatsappHref,
+} from '@/lib/contact';
 import { success as toastSuccess, error as toastError } from '@/stores/toastStore';
 import { cn } from '@/lib/utils';
 
@@ -194,9 +199,9 @@ export function ContactPage() {
   const { t } = useTranslation();
   const settings = useSettings();
 
-  const email = settingValue<string>(settings, 'contact.email', '');
-  const phone = settingValue<string>(settings, 'contact.phone', '');
-  const whatsapp = settingValue<string>(settings, 'contact.whatsapp', '');
+  const email = COMPANY_CONTACT_EMAIL;
+  const phone = COMPANY_CONTACT_PHONE;
+  const whatsapp = COMPANY_CONTACT_PHONE;
   const address = settingValue<string>(settings, 'contact.address', '');
   const hours = settingValue<string>(settings, 'contact.hours', '');
   const description = settingValue<string>(settings, 'company.description', '');
@@ -258,9 +263,10 @@ export function ContactPage() {
                   href={whatsappHref(whatsapp)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-1 block text-sm font-medium text-[#128C4B] hover:underline"
+                  className="mt-3 inline-flex items-center gap-2 rounded-md bg-[#25D366] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#1fb85a]"
                 >
-                  {whatsapp}
+                  <MessageCircle className="h-4 w-4" />
+                  Chat on WhatsApp — {whatsapp}
                 </a>
               </CardContent>
             </Card>

@@ -55,7 +55,7 @@ npm run db:push / db:seed / db:studio
 
 **Admin:** dashboard stats + inquiries-per-day and products-by-category charts + recent activity, full listing CRUD (dynamic attributes, image URLs or upload), publish/feature lifecycle, category management with attribute definitions, inquiry triage (reply by email, mark contacted/closed, retry failed mail), paid advertisement slots (approve/pause/reject), customer role/status management, Super Admin role-permission controls, site settings (company/contact/social/homepage), audit log.
 
-**API highlights:** `GET /products/:slug/related` ranks similar ACTIVE listings (same category, same district, nearest price band, views, featured boost). Auth uses short-lived access JWTs (15m) + rotating http-only refresh cookies (30d) with reuse revocation. Rate limits on auth/inquiry/upload/API. Helmet + strict CORS. Images via local `/uploads` or Cloudinary; mail via Resend/SMTP with graceful no-op in dev.
+**API highlights:** `GET /products/:slug/related` ranks similar ACTIVE listings (same category, same district, nearest price band, views, featured boost). Auth uses short-lived access JWTs (15m) + rotating http-only refresh cookies (30d) with reuse revocation. Rate limits on auth/inquiry/upload/API. Helmet + strict CORS. Images via local `/uploads` or Cloudinary; public inquiry notifications use Formspree, while admin replies and password-reset mail use Resend/SMTP.
 
 ## Configuration
 
